@@ -154,3 +154,7 @@ test("a page writes text, never HTML, and only host.ts names the host", () => {
         f,
       );
 });
+
+test("the package carries the manifest's version, which Deplo pins", () => {
+  assert.equal(json("package.json").version, json("manifest.json").version);
+});

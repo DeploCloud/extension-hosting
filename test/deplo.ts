@@ -7,13 +7,7 @@ import type {
   TeamUsage,
 } from "@deplocloud/sdk/manifest";
 import { type Answers, DeploError } from "@deplocloud/sdk/test";
-import {
-  addressAt,
-  freeIn,
-  isInside,
-  overlap,
-  parseSubnet,
-} from "../../../lib/infra/ip-subnet";
+import { addressAt, freeIn, isInside, overlap, parseSubnet } from "./ip-subnet";
 import type { Input } from "../src/shared/host";
 import type { Locale } from "../src/shared/types";
 

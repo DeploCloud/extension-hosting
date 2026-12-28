@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { mock, test } from "node:test";
 import { instanceInputs } from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
@@ -13,9 +11,10 @@ import {
 } from "../src/shared/types";
 import type { ProductInput } from "../src/staff/products";
 import { anActive } from "./engine-kit";
-import { aProduct, hosting, type HostingHost, ROOT, utc } from "./host";
+import { aProduct, hosting, type HostingHost, utc } from "./host";
 import { openPage } from "./page";
 import { refused, seed, staffActions, value } from "./sold";
+import panel from "../panel.json" with { type: "json" };
 
 const { active: _a, created_at: _c, updated_at: _u, ...WHOLE } = aProduct();
 const save = (
@@ -121,17 +120,9 @@ test("the ranges of the limits are the ones Deplo accepts", () => {
       quota: { [field[name]]: n },
     }).success;
   // What the panel lets one App have.
-  const core = readFileSync(
-    join(ROOT, "../../lib/data/apps/resources.ts"),
-    "utf8",
-  );
-  const most = (name: string) =>
-    Number(
-      new RegExp(`${name} = ([\\d_]+);`).exec(core)![1].replaceAll("_", ""),
-    );
   const ofApp: Partial<Record<Name, number>> = {
-    cpu_millis: most("CPU_MILLI_MAX"),
-    memory_mb: most("MEM_MB_MAX"),
+    cpu_millis: panel.cpuMilliMax,
+    memory_mb: panel.memMbMax,
   };
   for (const mode of ["app", "managed"] as const)
     for (const name of LIMIT_NAMES) {

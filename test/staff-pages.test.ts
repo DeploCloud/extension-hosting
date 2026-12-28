@@ -1,29 +1,22 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 import { insert, update } from "../src/shared/store";
 import { LOCALES, type Result } from "../src/shared/types";
 import type { ServerRow } from "../src/staff/servers";
-import { anIp, hosting, json, ROOT } from "./host";
+import { anIp, hosting, json } from "./host";
 import { openPage } from "./page";
 import { good, seed } from "./staff-fixtures";
+import panel from "../panel.json" with { type: "json" };
 
 const dialog = (body: Awaited<ReturnType<typeof openPage>>["body"]) =>
   body.all("dialog")[0];
 
 test("who suspends reads the very words the visitors will", () => {
   for (const lang of LOCALES) {
-    const panel = JSON.parse(
-      readFileSync(
-        join(ROOT, `../../lib/i18n/messages/${lang}/notify.json`),
-        "utf8",
-      ),
-    );
     const text = json(`locales/${lang}.json`)[
       "ui.services.confirm.suspend.text"
     ];
-    assert.ok(text.includes(`"${panel.offlinePage.unavailable}"`), lang);
+    assert.ok(text.includes(`"${panel.unavailable[lang]}"`), lang);
   }
 });
 

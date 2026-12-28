@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
 import { sha256 } from "../src/shared/crypto";
@@ -17,8 +15,9 @@ import type {
   SaveIntegration,
 } from "../src/staff/integrations";
 import { callbackOf, siteOf } from "../src/pages/integrations";
-import { type HostingHost, hosting, ROOT } from "./host";
+import { type HostingHost, hosting } from "./host";
 import { openPage } from "./page";
+import panel from "../panel.json" with { type: "json" };
 
 const WHMCS = "https://billing.example.com/modules/servers/deplo/callback.php";
 const form = (change: Partial<SaveIntegration> = {}): SaveIntegration => ({
@@ -179,13 +178,7 @@ test("an origin that Deplo does not approve is refused on its field, and nothing
 });
 
 test("an address that cannot be approved says the true cause: the list is full, or its name is not found", async () => {
-  const messages = JSON.parse(
-    readFileSync(
-      join(ROOT, "../../lib/i18n/messages/en/errors/domains.json"),
-      "utf8",
-    ),
-  );
-  let why: string = messages.address.unresolved;
+  let why: string = panel.address.unresolved;
   let others = 19;
   const host = hosting({
     "destinations.approve": ({ op }: { op: string }) => {
@@ -202,7 +195,7 @@ test("an address that cannot be approved says the true cause: the list is full, 
     "callback_unresolved",
     "callbackUrl",
   ]);
-  why = messages.address.internal;
+  why = panel.address.internal;
   assert.deepEqual(await refused(save(host)), ["invalid_value", "callbackUrl"]);
   others = 20;
   why = "An extension can have at most 20 approved addresses.";

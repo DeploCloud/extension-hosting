@@ -1,10 +1,35 @@
 {
-  "name": "deplo-hosting",
+  "name": "@deplocloud/extension-hosting",
+  "version": "0.2.2",
+  "description": "The Hosting extension of Deplo: sells ready Apps and resource packages to your customers, driven by your billing system.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DeploCloud/extension-hosting.git"
+  },
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.4.5",
+  "files": [
+    "hosting.depx",
+    "panel.json"
+  ],
   "scripts": {
     "dev": "deplo-ext dev",
     "build": "deplo-ext build",
-    "pack": "deplo-ext pack"
+    "package": "deplo-ext build && deplo-ext pack && mv hosting-*.depx hosting.depx && bun pm pack --filename hosting.tgz",
+    "test": "node --import tsx --test 'test/**/*.test.ts'",
+    "typecheck": "tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@deplocloud/sdk": "0.18.0",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "rolldown": "^1.5.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
   }
 }

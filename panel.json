@@ -1,0 +1,16 @@
+{
+  "cpuMilliMax": 512000,
+  "memMbMax": 1048576,
+  "unavailable": {
+    "de": "Dieser Dienst ist vorübergehend nicht verfügbar.",
+    "en": "This service is temporarily unavailable.",
+    "es": "Este servicio no está disponible temporalmente.",
+    "fr": "Ce service est temporairement indisponible.",
+    "it": "Questo servizio è temporaneamente non disponibile.",
+    "pt-BR": "Este serviço está temporariamente indisponível."
+  },
+  "address": {
+    "internal": "{label} must not point at a private or internal address",
+    "unresolved": "{label} could not be looked up. Check the name, or try again in a moment"
+  }
+}
