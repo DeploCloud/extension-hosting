@@ -5,10 +5,10 @@
     "": {
       "name": "@deplocloud/extension-hosting",
       "devDependencies": {
-        "@deplocloud/sdk": "0.18.0",
+        "@deplocloud/sdk": "0.18.1",
         "@types/node": "^26.6.12",
         "prettier": "^3.10.3",
-        "rolldown": "^1.5.1",
+        "rolldown": "^1.6.0",
         "tsx": "^4.23.16",
         "typescript": "^7.1.2",
         "yaml": "^2.9.1",
@@ -16,7 +16,7 @@
     },
   },
   "packages": {
-    "@deplocloud/sdk": ["@deplocloud/sdk@0.18.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "rolldown": "^1.5.1" }, "optionalPeers": ["rolldown"], "bin": { "deplo-ext": "dist/cli/index.js" } }, "sha512-Wyoc8iUah7I174p/q8uVZWjiYl2FqA2Zp6sZ53Q+mohc+Tk3ightvYWqvmxd+vURcbv+IdlTpzLdKwYYc9d4yQ=="],
+    "@deplocloud/sdk": ["@deplocloud/sdk@0.18.1", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "rolldown": "^1.5.1" }, "optionalPeers": ["rolldown"], "bin": { "deplo-ext": "dist/cli/index.js" } }, "sha512-7Zi7NCYPAJXPeoaEyNrzHlzYLwBlWs9d7WS3OHisgsDtMhWrxXSCPfjtX7S2/yxvBFSqvGLNKdvjJfUC+Y1m3A=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.28.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ=="],
 
