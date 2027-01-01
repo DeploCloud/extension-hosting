@@ -1,6 +1,6 @@
 name: Release
 
-# `v<version of manifest.json>`: the package Deplo pins in its package.json, then signs into its image.
+# `v<version of manifest.json>`: every hosting Deplo downloads the `hosting.depx` published here, and takes it only signed.
 on:
   push:
     tags: ["v*"]
@@ -9,13 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -28,13 +24,57 @@ jobs:
         run: '[ "$GITHUB_REF_NAME" = "v$(node -p ''require("./manifest.json").version'')" ]'
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
+      - run: bun run check:panel
       - run: bun run test
       - run: bun run package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: hosting.depx
+          if-no-files-found: error
+          retention-days: 1
+
+  # Apart from the build, so no test and no build tool runs beside the key.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds EXTENSION_SIGNING_KEY, for v* tags alone; not a deployment, so none is recorded.
+    environment:
+      name: release
+      deployment: false
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - name: Sign it, with the key every Deplo trusts
+        env:
+          EXTENSION_SIGNING_KEY: ${{ secrets.EXTENSION_SIGNING_KEY }}
+        run: |
+          key="$RUNNER_TEMP/key.pem"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$EXTENSION_SIGNING_KEY" > "$key")
+          node_modules/.bin/deplo-ext sign hosting.depx --key-file "$key"
+          node_modules/.bin/deplo-ext check hosting.depx --public-key signing-key.pem | tee /dev/stderr | grep -q 'signature verified'
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
-          subject-path: hosting.tgz
-      # Never --clobber: Deplo's lockfile holds the hash of this very file.
+          subject-path: hosting.depx
+      # Never --clobber: a Deplo that has this version never downloads it again.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" hosting.tgz --verify-tag --generate-notes
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" hosting.depx --verify-tag --generate-notes $pre
