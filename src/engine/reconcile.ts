@@ -174,7 +174,41 @@ async function wentElsewhere(
   );
 }
 
-/** Staff may act in Deplo's own pages, and Deplo tells nobody of a deletion: the rows learn it here. */
+/** What one event looks at, with a team read and two writes each in the worst case. */
+const AT_ONCE = 30;
+const FIRST = new Date(0).toISOString();
+
+/** An App or a team changed in Deplo: whoever no longer matches its row goes first at the next reconciliation. */
+export async function lookFirst(
+  where: { app_id: string } | { team_id: string },
+): Promise<void> {
+  const rows = await all(
+    "services",
+    { ...where, ready_at: { ne: null }, deleted_at: null },
+    { orderBy: [{ column: "checked_at" }], limit: AT_ONCE },
+  );
+  const teams = new Map<string, InstanceTeam | null>();
+  const look = async (id: string) => {
+    if (!teams.has(id)) teams.set(id, await readTeam(id));
+    return teams.get(id)!;
+  };
+  for (const s of rows) {
+    // Asked from here: who asked writes the row.
+    if (dataOf(s).op) continue;
+    const team = await teamNow(s, look);
+    const real = realOf(s, team);
+    if (
+      real &&
+      team!.id === s.team_id &&
+      real.state === s.state &&
+      (real.server_id ?? s.server_id) === s.server_id
+    )
+      continue;
+    await update("services", keyOf(s), { checked_at: FIRST });
+  }
+}
+
+/** Staff may act in Deplo's own pages, and an event can be lost: the rows learn it here. */
 export async function runReconcile(budget: Budget): Promise<void> {
   await dropOldLogs();
   const changes = await finishChanges(budget);

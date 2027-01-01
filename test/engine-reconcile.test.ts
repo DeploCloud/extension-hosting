@@ -538,3 +538,82 @@ test("the address the team held for a deleted App is free again", async () => {
   assert.equal((await lab.service("svc_2")).state, "active");
   assert.deepEqual(lab.held(), []);
 });
+
+/** One service among many others the reconciliation has to look at, looked at a moment ago. */
+async function lastOfMany(change = {}) {
+  const lab = await anActive(change);
+  const s = await lab.service();
+  lab.tick();
+  await lab.run(async () => {
+    await update(
+      "services",
+      { id: s.id },
+      { checked_at: new Date().toISOString() },
+    );
+    for (let i = 0; i < 60; i++)
+      await insert(
+        "services",
+        aService({
+          ...s,
+          id: `svc_x${i}`,
+          order_id: `x${i}`,
+          team_id: `team_x${i}`,
+          app_id: s.app_id && `app_x${i}`,
+          checked_at: new Date(Date.now() - DAY).toISOString(),
+        }),
+      );
+  });
+  const about = async () =>
+    (await lab.told()).filter((t) => t.service_id === s.id).map((t) => t.type);
+  return { lab, s, about };
+}
+
+test("what staff do in Deplo's pages is told within a minute, however many services there are", async () => {
+  const { lab, s, about } = await lastOfMany();
+  const app = { appId: s.app_id! };
+  const changed = () =>
+    lab.host.event("app.state_changed", { ...app, teamId: s.team_id! });
+  await lab.run(() => call("apps.suspend", app));
+  await minute(lab);
+  assert.deepEqual(await about(), [], "with no event it waits its turn");
+  await changed();
+  await minute(lab);
+  assert.equal((await lab.service()).state, "suspended");
+  assert.deepEqual(await about(), ["service.state_changed"]);
+  await lab.run(() => call("apps.reactivate", app));
+  await changed();
+  await minute(lab);
+  assert.equal((await lab.service()).state, "active");
+  assert.equal((await about()).length, 2);
+  // The App is gone, and only its id is left to say which service it was.
+  lab.deplo.apps.delete(s.app_id!);
+  await changed();
+  await minute(lab);
+  assert.equal((await lab.service()).state, "deleted");
+  assert.equal((await about())[2], "service.deleted");
+});
+
+test("a whole team suspended or deleted by staff is told within a minute too", async () => {
+  const { lab, s, about } = await lastOfMany(MANAGED);
+  const team = { teamId: s.team_id! };
+  await lab.run(() => call("teams.suspend", team));
+  await lab.host.event("team.state_changed", team);
+  await minute(lab);
+  assert.equal((await lab.service()).state, "suspended");
+  lab.deplo.deleteTeam(s.team_id!);
+  await lab.host.event("team.state_changed", team);
+  await minute(lab);
+  assert.deepEqual(await about(), ["service.state_changed", "service.deleted"]);
+});
+
+test("the event of what the billing itself asked moves nothing", async () => {
+  const { lab, s } = await lastOfMany();
+  await lab.run(() => lifecycle(s, "suspend", { by: "billing" }));
+  const before = (await lab.service()).checked_at;
+  await lab.host.event("app.state_changed", {
+    appId: s.app_id!,
+    teamId: s.team_id!,
+  });
+  const now = await lab.service();
+  assert.deepEqual([now.state, now.checked_at], ["suspended", before]);
+});

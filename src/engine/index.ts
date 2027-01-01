@@ -17,7 +17,7 @@ import { dataOf, keyOf, logFault, Run } from "./run";
 export { advance, retry, runAdvance, wake } from "./advance";
 export { missingOf } from "./follow";
 export { lifecycle } from "./lifecycle";
-export { runReconcile } from "./reconcile";
+export { lookFirst, runReconcile } from "./reconcile";
 export { findRoom, type Room, type TemplateRef } from "./room";
 export {
   ADDRESS_MISSING,

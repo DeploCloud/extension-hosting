@@ -188,6 +188,8 @@ test("an event of an App that is not ours does nothing", async () => {
     "deployment.failed",
     "database.ready",
     "team.usage_high",
+    "app.state_changed",
+    "team.state_changed",
   ] as const) {
     await host.event(e, ids);
     await host.event(e);
@@ -206,5 +208,6 @@ test("an event never throws, whatever Deplo answers", async () => {
   host.breakStorage("full");
   await high(host, teamId);
   await host.event("deployment.succeeded", { appId: "app_1", teamId });
+  await host.event("team.state_changed", { teamId });
   log.mock.restore();
 });
