@@ -57,6 +57,7 @@ interface Sent {
   method: string;
   headers: Record<string, string>;
   body: string;
+  timeoutMs: number;
   at: number;
 }
 type Fetched = Output<"net.fetch">;
@@ -322,10 +323,10 @@ test("a billing that hangs costs 8 seconds, then one fetch each pause, and the o
   );
 });
 
-test("a panel slow to answer takes its time from the run, which still ends before Deplo kills it", async () => {
-  const { host, sent } = await world(undefined, () => {
-    mock.timers.tick(8_000);
-    throw new DeploError("TIMEOUT", "No answer in 8 s.");
+test("a panel slow to answer takes its time from the request, and the run still ends before Deplo kills it", async () => {
+  const { host, sent, it } = await world(undefined, (s) => {
+    mock.timers.tick(s.timeoutMs);
+    throw new DeploError("TIMEOUT", "No answer.");
   });
   await queue(host);
   const real = host.answers["hosting.settings.write"] as (i: object) => unknown;
@@ -337,11 +338,28 @@ test("a panel slow to answer takes its time from the run, which still ends befor
   const began = Date.now();
   await run(host);
   assert.ok(Date.now() - began < 9_000, `${Date.now() - began} ms`);
-  assert.equal(sent.length, 0, "the next minute has the time");
+  assert.deepEqual(
+    sent.map((s) => s.timeoutMs),
+    [6_900],
+  );
+  assert.equal(
+    (await integration(host)).callback_failed_at,
+    null,
+    "cut short, it does not pause the billing",
+  );
+  mock.timers.tick(MINUTE);
+  slow = 6_000;
+  await run(host);
+  assert.equal(sent.length, 1, "no time to ask anything");
   slow = 300;
   await run(host);
-  assert.equal(sent.length, 1);
+  assert.equal(sent.length, 2);
   assert.ok((await integration(host)).callback_failed_at);
+  mock.timers.tick(5 * MINUTE);
+  slow = 4_000;
+  it.reply = () => answers(200);
+  await run(host);
+  assert.equal((await rows(host, { state: "delivered" })).length, 1);
 });
 
 test("a billing back from its pause gets one callback, then the rest", async () => {

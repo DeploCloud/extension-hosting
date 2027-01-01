@@ -15,8 +15,11 @@ const MINUTE = 60_000;
 /** Minutes before the next attempt; the last one repeats. */
 const WAITS = [1, 2, 5, 15, 30, 60];
 const PAUSE_MS = 5 * MINUTE;
-/** What a request can take, 8 s, and writing how it went. */
-const FETCH_MS = 8_600;
+/** A request waits 8 s, and then how it went is written. */
+const WAIT_MS = 8_000;
+const WRITE_MS = 600;
+/** With less than this there is no point in asking. */
+const LEAST_MS = 3_000;
 const AT_ONCE = 5;
 
 /** Of the 100 calls of a run: the first look at an integration and one callback, and each callback more. */
@@ -45,6 +48,7 @@ type Due = Pick<CallbackRow, "id" | "body" | "attempts">;
 async function send(
   integration: IntegrationRow,
   { id, body, attempts }: Due,
+  budget: Budget,
 ): Promise<string | null> {
   const token = await claim("callbacks", {
     id,
@@ -52,7 +56,11 @@ async function send(
     next_at: { lte: iso() },
   });
   if (!token) return null;
-  const { received, why } = await deliver(integration, body);
+  const { received, why } = await deliver(
+    integration,
+    body,
+    Math.min(WAIT_MS, Math.max(500, budget.left() - WRITE_MS)),
+  );
   const tried = { attempts: attempts + 1 };
   // The body can hold an activation link: it goes as soon as nobody needs it.
   await release(
@@ -106,12 +114,18 @@ async function serve(
   let batch = due.splice(0, 1);
   if (!paused)
     batch.push(...due.splice(0, room(Math.min(AT_ONCE - 1, due.length))));
-  while (batch.length && budget.has(FETCH_MS)) {
+  // A panel slow to read leaves less time: the first ones go all the same, or nobody would hear a thing until it recovers.
+  let least = LEAST_MS;
+  while (batch.length && budget.has(least + WRITE_MS)) {
+    const inFull = budget.has(WAIT_MS + WRITE_MS);
+    least = WAIT_MS;
     const whys = await Promise.all(
-      batch.map((row) => send(integration, row).catch(logged)),
+      batch.map((row) => send(integration, row, budget).catch(logged)),
     );
     if (whys.includes("TIMEOUT")) {
-      await update("integrations", { id }, { callback_failed_at: iso() });
+      // Cut short, it says nothing of the billing.
+      if (inFull)
+        await update("integrations", { id }, { callback_failed_at: iso() });
       return;
     }
     // The address may be approved again, or its DNS right again, before the 24 hours end.

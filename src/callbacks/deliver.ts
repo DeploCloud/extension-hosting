@@ -15,6 +15,7 @@ export interface Delivery {
 export async function deliver(
   { type, callback_url, callback_secret }: IntegrationRow,
   body: string,
+  timeoutMs?: number,
 ): Promise<Delivery> {
   const r = await attempt("net.fetch", {
     url: callback_url!,
@@ -24,6 +25,7 @@ export async function deliver(
       "x-deplo-signature": await signature(callback_secret, body),
     },
     body,
+    timeoutMs,
   });
   if (r.code !== undefined) return { received: false, why: r.code, said: "" };
   const { status, headers, body: text } = r.value;
