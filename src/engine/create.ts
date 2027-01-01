@@ -204,6 +204,7 @@ async function team(run: Run): Promise<Next> {
     ownerUserId: c.user_id!,
     preset: single ? "one_app" : "managed",
     deleteWhenEmpty: single,
+    ...(!single && s.server_id && { serverId: s.server_id }),
   });
   return keep(teamId, name);
 }

@@ -117,6 +117,7 @@ test("a single app goes from order to active, and a Managed in one call", async 
     [team.name, team.preset, team.deleteWhenEmpty],
     ["Mario Rossi", "managed", false],
   );
+  assert.equal(team.serverId, (await managed.service()).server_id);
   assert.deepEqual([team.quota?.maxApps, team.quota?.maxDatabases], [3, 0]);
 });
 

@@ -60,6 +60,7 @@ export interface FakeTeam extends Suspendable {
   ownerUserId: string;
   preset: "one_app" | "managed";
   deleteWhenEmpty: boolean;
+  serverId?: string;
   quota: TeamQuota | null;
 }
 export interface FakeApp extends Suspendable {
@@ -487,7 +488,13 @@ export class Deplo {
         cursor: null,
       };
     },
-    "teams.provision": ({ name, ownerUserId, preset, deleteWhenEmpty }) => {
+    "teams.provision": ({
+      name,
+      ownerUserId,
+      preset,
+      deleteWhenEmpty,
+      serverId,
+    }) => {
       this.user(ownerUserId);
       const id = this.id("team");
       const slug = `${slugOf(name)}-${id}`;
@@ -498,6 +505,7 @@ export class Deplo {
         ownerUserId,
         preset,
         deleteWhenEmpty,
+        serverId,
         quota: null,
         ...running(),
       });
