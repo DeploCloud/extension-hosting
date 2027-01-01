@@ -1,4 +1,4 @@
-# Hosting, an extension for Deplo
+# Origin, the Deplo extension for hosting providers
 
 Sells ready Apps and resource packages to your customers, driven by your billing system. For hosting
 providers who run one [Deplo](https://deplo.build) for all their customers.

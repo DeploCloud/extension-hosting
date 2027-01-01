@@ -1,5 +1,5 @@
 {
-  "name": "Hosting",
+  "name": "Origin",
   "description": "Sells ready Apps and resource packages to your customers, driven by your billing system.",
   "permissions.ext.hosting.view_overview": "See the overview",
   "permissions.ext.hosting.view_customers": "See customers",

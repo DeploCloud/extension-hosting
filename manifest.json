@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "slug": "hosting",
-  "name": "Hosting",
+  "name": "Origin",
   "description": "Sells ready Apps and resource packages to your customers, driven by your billing system.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "author": {
     "name": "DeploCloud",
     "url": "https://deplo.build"

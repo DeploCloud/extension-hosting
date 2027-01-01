@@ -1,5 +1,5 @@
 {
-  "name": "Hosting",
+  "name": "Origin",
   "description": "Vende App pronte e pacchetti di risorse ai tuoi clienti, comandata dal tuo sistema di billing.",
   "permissions.ext.hosting.view_overview": "Vedere la panoramica",
   "permissions.ext.hosting.view_customers": "Vedere i clienti",

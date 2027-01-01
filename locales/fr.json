@@ -1,5 +1,5 @@
 {
-  "name": "Hosting",
+  "name": "Origin",
   "description": "Vend des Apps prêtes et des packs de ressources à vos clients, pilotée par votre système de facturation.",
   "permissions.ext.hosting.view_overview": "Voir la vue d'ensemble",
   "permissions.ext.hosting.view_customers": "Voir les clients",

@@ -1,5 +1,5 @@
 {
-  "name": "Hosting",
+  "name": "Origin",
   "description": "Verkauft fertige Apps und Ressourcenpakete an deine Kunden, gesteuert von deinem Abrechnungssystem.",
   "permissions.ext.hosting.view_overview": "Übersicht sehen",
   "permissions.ext.hosting.view_customers": "Kunden sehen",
