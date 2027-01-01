@@ -731,3 +731,26 @@ test("a test that works ends the pause of the billing", async () => {
   assert.equal(sent.length, 2);
   assert.equal((await rows(host))[0].state, "delivered");
 });
+
+test("a page of WHMCS in place of the module is not an answer", async () => {
+  const page = () => answers(200, "<h1>Down for Maintenance</h1>", "text/html");
+  const { host, it } = await world([anIntegration()], page);
+  await queue(host);
+  await run(host);
+  const [waiting] = await rows(host);
+  assert.equal(waiting!.state, "queued");
+  assert.equal(waiting!.last_error, "callback_failed: not_the_module");
+  const tested = await host.inside(async () =>
+    testCallback((await one("integrations", { id: "int_1" }))!),
+  );
+  assert.match(tested.ok ? "" : tested.error.message, /one of its pages/);
+  it.reply = () => answers(200, "Done");
+  mock.timers.tick(HOUR);
+  await run(host);
+  assert.equal((await rows(host))[0]!.state, "delivered");
+
+  const other = await world([anIntegration({ type: "custom" })], page);
+  await queue(other.host);
+  await run(other.host);
+  assert.equal((await rows(other.host))[0]!.state, "delivered");
+});

@@ -73,7 +73,12 @@ class Journey {
   private readonly host = hosting({
     "net.fetch": ({ body }: { body: string }) => {
       this.sent.push(body);
-      return { status: 200, headers: {}, body: "", truncated: false };
+      return {
+        status: 200,
+        headers: { "content-type": "text/plain" },
+        body: "",
+        truncated: false,
+      };
     },
   });
   private readonly deplo = this.host.deplo;

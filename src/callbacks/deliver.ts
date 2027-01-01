@@ -3,7 +3,7 @@ import type { IntegrationRow } from "../shared/types";
 import { signature } from "./sign";
 
 export interface Delivery {
-  /** The billing answered with a 2xx. */
+  /** The billing answered with a 2xx, and with WHMCS it was the module that did. */
   received: boolean;
   /** The HTTP status, or the code of a request that had no answer. */
   why: string;
@@ -13,7 +13,7 @@ export interface Delivery {
 
 /** One attempt. An address Deplo has not approved is FORBIDDEN, and nothing leaves. */
 export async function deliver(
-  { callback_url, callback_secret }: IntegrationRow,
+  { type, callback_url, callback_secret }: IntegrationRow,
   body: string,
 ): Promise<Delivery> {
   const r = await attempt("net.fetch", {
@@ -27,11 +27,14 @@ export async function deliver(
   });
   if (r.code !== undefined) return { received: false, why: r.code, said: "" };
   const { status, headers, body: text } = r.value;
+  const plain = headers["content-type"]?.startsWith("text/plain") ?? false;
+  const received = status >= 200 && status < 300;
+  // WHMCS answers 200 with its own page during an update, before the module runs.
+  if (received && !plain && type === "whmcs")
+    return { received: false, why: "not_the_module", said: "" };
   return {
-    received: status >= 200 && status < 300,
+    received,
     why: String(status),
-    said: headers["content-type"]?.startsWith("text/plain")
-      ? text.replace(/\s+/g, " ").trim().slice(0, 200)
-      : "",
+    said: plain ? text.replace(/\s+/g, " ").trim().slice(0, 200) : "",
   };
 }
