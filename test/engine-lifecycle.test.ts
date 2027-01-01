@@ -513,7 +513,12 @@ for (const [code, message, ...told] of [
     lab.host.answers["apps.suspend"] = suspend;
     await lab.settle(1);
     assert.equal((await thing(lab)).suspendedPayUrl, PAY);
-    assert.deepEqual(await lab.told(), [], "asked by the billing");
+    const heard = await lab.told();
+    assert.deepEqual(
+      heard.map((t) => [t.type, JSON.parse(t.body).service.state]),
+      [["service.state_changed", "suspended"]],
+      "the billing was told no, and now hears that it is done",
+    );
   });
 
 test("a change waits for a run that is working on the service", async () => {

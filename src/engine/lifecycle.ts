@@ -189,7 +189,12 @@ async function change(
   return { delete_after: null };
 }
 
-async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
+/** `late`: whoever asked was told "not now", and hears the end only from here. */
+async function finish(
+  run: Run,
+  asked: Change,
+  late = false,
+): Promise<Result<ServiceRow>> {
   const { service: s, data } = run;
   const log = async () => {
     const { staff, op, at: when } = asked;
@@ -259,7 +264,7 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
     return asked.op === "close" ? ok(gone) : closedTo(gone);
   }
   const { op } = data;
-  if (op?.by === "staff")
+  if (op && (late || op.by === "staff"))
     await queueCallback(
       { ...s, ...learnt },
       "service.state_changed",
@@ -278,7 +283,7 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
 
 /**
  * Suspends, reactivates, closes or cancels a closure; repeating it is safe. What `by: "staff"` does reaches the
- * billing as `service.state_changed`; what the billing asked does not.
+ * billing as `service.state_changed`; what the billing asked does only when it ends after the answer.
  */
 export async function lifecycle(
   service: ServiceRow,
@@ -371,6 +376,6 @@ export async function finishChange(service: ServiceRow): Promise<void> {
   if (!row) return;
   const customer = await one("customers", { id: row.customer_id });
   const run = new Run(row, customer!, token);
-  if (run.data.op) await finish(run, run.data.op);
+  if (run.data.op) await finish(run, run.data.op, true);
   else await run.end();
 }

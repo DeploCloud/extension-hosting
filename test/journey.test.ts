@@ -191,6 +191,9 @@ class Journey {
     });
   }
 
+  /** What the billing asked: it is told only if Deplo ended it after the answer. */
+  private late?: State;
+
   /** Whoever of the two does it; what staff do, the billing is told. */
   async change(order: string, id: string, op: LifecycleOp, state: State) {
     const billing = this.roll() < 0.5;
@@ -209,7 +212,12 @@ class Journey {
         op === "suspend" ? { pay_url: PAY } : undefined,
         no ? "suspended_by_staff" : undefined,
       );
-      if (!no) return this.settle();
+      if (!no) {
+        this.late = state;
+        await this.settle();
+        this.late = undefined;
+        return;
+      }
     }
     await this.click(id, op, state);
     const [told] = await this.settle("service.state_changed");
@@ -224,7 +232,13 @@ class Journey {
         .filter((n) => !this.heard.has(n.id));
     // Whether an extra IP is told as well waits for the operator.
     const told = () =>
-      news().filter((n) => n.type !== "service.address_changed");
+      news().filter(
+        (n) =>
+          n.type !== "service.address_changed" &&
+          !(
+            n.type === "service.state_changed" && n.service.state === this.late
+          ),
+      );
     for (let i = 0; ; i++) {
       const left = await this.host.inside(async () => [
         ...(await all("services")).filter((s) => s.job ?? dataOf(s).op),

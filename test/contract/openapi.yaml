@@ -587,8 +587,8 @@ webhooks:
       operationId: onServiceStateChanged
       summary: Staff suspended, reactivated, closed or cancelled a closure in Deplo
       description: |
-        `service.state` is the new state: `suspended`, `active` or `closing`. Never sent for what the
-        billing itself asked.
+        `service.state` is the new state: `suspended`, `active` or `closing`. For what the billing
+        itself asked it is sent only when Deplo answered with an error and finished it later.
       parameters: [{ $ref: "#/components/parameters/Signature" }]
       requestBody:
         {
