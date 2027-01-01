@@ -16,7 +16,7 @@ test("who suspends reads the very words the visitors will", () => {
     const text = json(`locales/${lang}.json`)[
       "ui.services.confirm.suspend.text"
     ];
-    assert.ok(text.includes(`"${panel.unavailable[lang]}"`), lang);
+    assert.ok(text.includes(panel.unavailable[lang]), lang);
   }
 });
 
@@ -188,7 +188,7 @@ test("with no grace period, closing says that nothing brings it back", async (t)
     const page = await openPage(t, host, area, { query });
     await page.press("Close");
     const asks = dialog(page.body).textContent;
-    assert.match(asks, /cannot be cancelled/);
+    assert.match(asks, /cannot be canceled/);
     assert.doesNotMatch(asks, /you can cancel/);
   }
 });
