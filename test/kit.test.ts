@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bays } from "../src/shared/world";
-import { aCustomer, hosting } from "./host";
+import { aCustomer, originHost } from "./host";
 import { openPage } from "./page";
 import { seed } from "./sold";
 
 test("on a phone each value of a table keeps its column's name, and a screen reader its table", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { customers: [aCustomer()] });
   const { body } = await openPage(t, host, "customers");
   const names = body.all("th").map((c) => c.textContent);
@@ -28,7 +28,7 @@ test("on a phone each value of a table keeps its column's name, and a screen rea
 });
 
 test("a column with no name, the one of the buttons, writes no label", async (t) => {
-  const { body } = await openPage(t, hosting(), "ips");
+  const { body } = await openPage(t, originHost(), "ips");
   const buttons = body.all("td").filter((c) => c.all(".end").length);
   assert.ok(buttons.length);
   for (const cell of buttons)

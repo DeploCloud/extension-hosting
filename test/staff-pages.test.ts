@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { insert, update } from "../src/shared/store";
 import { LOCALES, type Result } from "../src/shared/types";
 import type { ServerRow } from "../src/staff/servers";
-import { anIp, hosting, json } from "./host";
+import { anIp, originHost, json } from "./host";
 import { openPage } from "./page";
 import { good, seed } from "./staff-fixtures";
 import panel from "../panel.json" with { type: "json" };
@@ -21,7 +21,7 @@ test("who suspends reads the very words the visitors will", () => {
 });
 
 test("what stops a service asks first, in red, and names the order", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { services: [{}] });
   const page = await openPage(t, host, "services", {
     query: { service: "svc_1" },
@@ -39,7 +39,7 @@ test("what stops a service asks first, in red, and names the order", async (t) =
 });
 
 test("a move says which address is lost, when staff gave it by hand", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { services: [{}] });
   await host.inside(async () => {
     await insert("service_ips", anIp());
@@ -64,7 +64,7 @@ test("a move says which address is lost, when staff gave it by hand", async (t) 
 });
 
 test("staff close an order that failed: it asks first, and says what happens", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     services: [{ state: "failed", team_id: null, app_id: null }],
   });
@@ -85,7 +85,7 @@ test("staff close an order that failed: it asks first, and says what happens", a
 });
 
 test("linking with no email says what the field wants", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { customers: [{}] });
   const page = await openPage(t, host, "customers", {
     query: { customer: "cus_1" },
@@ -96,7 +96,7 @@ test("linking with no email says what the field wants", async (t) => {
 });
 
 test("a link the billing system sends is created, not sent again", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { userId } = host.deplo.addUser({ email: "mario@example.com" });
   await seed(host, { customers: [{ user_id: userId }] });
   const open = async () =>
@@ -128,7 +128,7 @@ test("our pages name the billing system, the activation link and the App one way
 });
 
 test("a service that moves is not said to be active, and dates have one style", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     services: [
       { job: "move" },
@@ -143,7 +143,7 @@ test("a service that moves is not said to be active, and dates have one style", 
 });
 
 test("the reason of a failure is told once, and in detail only when it is vague", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const failed = (error_code: string, error_message: string) => ({
     state: "failed" as const,
     error_code,
@@ -163,7 +163,7 @@ test("the reason of a failure is told once, and in detail only when it is vague"
 });
 
 test("the details of a failure use the instance's own name", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     services: [
       {
@@ -185,7 +185,7 @@ test("the details of a failure use the instance's own name", async (t) => {
 });
 
 test("only who may accept a server sees the button, and it is not red", async (t) => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.servers[0].sharedUserIds = true;
   const page = await openPage(t, host, "servers");
   await page.press("Accept this server");
@@ -194,13 +194,13 @@ test("only who may accept a server sees the button, and it is not red", async (t
   const rows = await host.call<Result<ServerRow[]>>(
     "servers.list",
     {},
-    { permissions: ["ext.hosting.view_servers"] },
+    { permissions: ["ext.origin.view_servers"] },
   );
   assert.ok(good(rows).every((r) => !r.mayAccept));
 });
 
 test("with no grace period, closing says that nothing brings it back", async (t) => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.settings.graceDays = 0;
   await seed(host, { services: [{}] });
   for (const [area, query] of [
@@ -216,7 +216,7 @@ test("with no grace period, closing says that nothing brings it back", async (t)
 });
 
 test("the page says the address the link went to, not the one the order had", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { userId } = host.deplo.addUser({ email: "anna@example.com" });
   await seed(host, { customers: [{ user_id: userId }] });
   const page = await openPage(t, host, "customers", {
@@ -227,7 +227,7 @@ test("the page says the address the link went to, not the one the order had", as
 });
 
 test("the activation link stays on the page when the card cannot be read again", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { userId } = host.deplo.addUser({ email: "mario@example.com" });
   await seed(host, { customers: [{ user_id: userId }] });
   await host.inside(() =>

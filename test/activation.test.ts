@@ -10,7 +10,7 @@ import {
   type ServiceRow,
 } from "../src/shared/types";
 import { problems } from "./contract";
-import { aCustomer, aService, type HostingHost, hosting, utc } from "./host";
+import { aCustomer, aService, type OriginHost, originHost, utc } from "./host";
 
 const DAY_MS = 24 * 3600_000;
 const billingSends = { activation_by: "billing" } as IntegrationRow;
@@ -18,13 +18,13 @@ const deploSends = { activation_by: "deplo" } as IntegrationRow;
 
 async function world(
   customer: Partial<CustomerRow> = {},
-  user: Parameters<HostingHost["deplo"]["addUser"]>[0] = {
+  user: Parameters<OriginHost["deplo"]["addUser"]>[0] = {
     email: "mario@example.com",
     locale: "it",
   },
   answers = {},
 ) {
-  const host = hosting(answers);
+  const host = originHost(answers);
   const { userId } = host.deplo.addUser(user);
   await host.inside(async () => {
     await insert("customers", aCustomer({ user_id: userId, ...customer }));
@@ -38,7 +38,7 @@ async function world(
   };
   return { host, userId, row, send, user: host.deplo.users.get(userId)! };
 }
-const texts = (host: HostingHost, it: { subject: string; text: string }) =>
+const texts = (host: OriginHost, it: { subject: string; text: string }) =>
   host.inside(() => writeKv("email.texts", { it }));
 
 test("activation by Deplo with the standard text, the one the Email page shows", async () => {

@@ -297,7 +297,7 @@ export function render(ctx: Ctx) {
         card.may.services
           ? opener(s.product_name, () =>
               ui.open(
-                `/extensions/hosting/services?service=${encodeURIComponent(s.id)}`,
+                `/extensions/origin/services?service=${encodeURIComponent(s.id)}`,
               ),
             )
           : h("strong", null, s.product_name),

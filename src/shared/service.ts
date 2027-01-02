@@ -63,12 +63,12 @@ let panel = "https://localhost";
 
 /** Reads the panel's address, which `staffUrl` needs: run before every handler, a billing's once its key passed. */
 export async function loadPanel(): Promise<void> {
-  panel = (await call("hosting.settings.write", { op: "read" })).panelUrl;
+  panel = (await call("origin.settings.write", { op: "read" })).panelUrl;
 }
 
 /** `customerId` is customers.id: two billings may have the same number. */
 export const staffUrl = (customerId: string) =>
-  `${panel}/extensions/hosting/customers?customer=${encodeURIComponent(customerId)}`;
+  `${panel}/extensions/origin/customers?customer=${encodeURIComponent(customerId)}`;
 
 /** The service as the API and the callbacks say it. */
 export function toApiService(

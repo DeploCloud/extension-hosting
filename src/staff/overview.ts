@@ -49,7 +49,7 @@ export interface Overview {
   steps: Step[];
   /** An order came, whatever became of it. */
   sold: boolean;
-  /** The permissions of who looks, without `ext.hosting.`. */
+  /** The permissions of who looks, without `ext.origin.`. */
   can: string[];
 }
 
@@ -189,7 +189,7 @@ const read: Fn<Record<string, never>, Overview> = async (_, who) => {
     },
   ];
 
-  const deplo = await call("hosting.settings.write", { op: "read" });
+  const deplo = await call("origin.settings.write", { op: "read" });
   const products = await all("products", undefined, { columns: ["active"] });
   const integrations = await all(
     "integrations",
@@ -232,7 +232,7 @@ const read: Fn<Record<string, never>, Overview> = async (_, who) => {
       !!services.length ||
       !!(await all("services", undefined, { columns: ["id"], limit: 1 }))
         .length,
-    can: (who?.permissions ?? []).map((p) => p.replace("ext.hosting.", "")),
+    can: (who?.permissions ?? []).map((p) => p.replace("ext.origin.", "")),
   });
 };
 

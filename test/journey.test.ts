@@ -14,7 +14,7 @@ import type { Overview } from "../src/staff/overview";
 import type { ServiceDetail, ServiceShown } from "../src/staff/services";
 import { ask } from "./api-helpers";
 import { problems } from "./contract";
-import { aProduct, hosting, utc } from "./host";
+import { aProduct, originHost, utc } from "./host";
 import { value } from "./sold";
 
 const START = Date.parse("2026-12-25T12:00:00.000Z");
@@ -70,7 +70,7 @@ class Journey {
   readonly lost: string[] = [];
   private readonly sent: string[] = [];
   private readonly roll: () => number;
-  private readonly host = hosting({
+  private readonly host = originHost({
     "net.fetch": ({ body }: { body: string }) => {
       this.sent.push(body);
       return {

@@ -189,7 +189,7 @@ const list: Fn<Record<string, never>, IntegrationList> = async () => {
   const rows = (await all("integrations", undefined, {
     orderBy: [{ column: "created_at" }],
   })) as IntegrationRow[];
-  const { panelUrl } = await call("hosting.settings.write", { op: "read" });
+  const { panelUrl } = await call("origin.settings.write", { op: "read" });
   const approved = await call("destinations.approve", { op: "list" });
   const inside = approved.filter((d) => d.private).map((d) => d.origin);
   return ok({

@@ -15,10 +15,10 @@ export interface ServerRow extends ServerCapacity {
 }
 
 const list: Fn<Record<string, never>, ServerRow[]> = async (_, who) => {
-  const mayAccept = !!who?.permissions.includes("ext.hosting.manage_servers");
+  const mayAccept = !!who?.permissions.includes("ext.origin.manage_servers");
   const [servers, deplo] = await Promise.all([
     call("servers.capacity", {}),
-    attempt("hosting.settings.write", { op: "read" }),
+    attempt("origin.settings.write", { op: "read" }),
   ]);
   const rows = servers.map((s) => ({
     ...s,

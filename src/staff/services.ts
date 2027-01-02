@@ -276,7 +276,7 @@ const read: Fn<{ id: string }, ServiceDetail> = async ({ id }, who) => {
       one("customers", { id: service.customer_id }),
       pendingOf(service),
       roomsOf(service),
-      call("hosting.settings.write", { op: "read" }),
+      call("origin.settings.write", { op: "read" }),
     ]);
   // A team deleted from Deplo's own pages has no use to read, and its service still opens.
   const measured = service.team_id && service.state !== "deleted";
@@ -284,7 +284,7 @@ const read: Fn<{ id: string }, ServiceDetail> = async ({ id }, who) => {
     ? await usageOf([service], budget(5_000)).catch(() => [])
     : [];
   const may = (name: string) =>
-    !!who?.permissions.includes(`ext.hosting.${name}`);
+    !!who?.permissions.includes(`ext.origin.${name}`);
   return ok({
     service: shown(service),
     ips: ips.sort((a, b) => Number(b.main) - Number(a.main)),

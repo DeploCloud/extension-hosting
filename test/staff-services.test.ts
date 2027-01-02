@@ -8,11 +8,11 @@ import {
   type ServiceDetail,
   type ServiceListed,
 } from "../src/staff/services";
-import { anIp, aService, hosting } from "./host";
+import { anIp, aService, originHost } from "./host";
 import { actions, codeOf, good, seed } from "./staff-fixtures";
 
 test("the list pages by 50, newest first, with the customer's name", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { services: Array.from({ length: 51 }, () => ({})) });
   const first = good(
     await host.call<Result<Page<ServiceListed>>>("services.list", { page: 0 }),
@@ -28,7 +28,7 @@ test("the list pages by 50, newest first, with the customer's name", async () =>
 });
 
 test("fifty services of fifty customers stay under the calls of a run", async () => {
-  const host = hosting();
+  const host = originHost();
   const fifty = Array.from({ length: 50 }, (_, i) => i + 1);
   await seed(host, {
     customers: fifty.map((n) => ({ name: `Customer ${n}` })),
@@ -45,7 +45,7 @@ test("fifty services of fifty customers stay under the calls of a run", async ()
 });
 
 test("it filters by state and finds by order, product, app and domain; % is a letter", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     services: [
       { state: "failed", app_name: null },
@@ -74,7 +74,7 @@ test("it filters by state and finds by order, product, app and domain; % is a le
 });
 
 test("the detail holds what the page needs, and opens when the use cannot be read", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { services: [{}] });
   await host.inside(() => insert("service_ips", anIp()));
   const d = good(
@@ -98,14 +98,14 @@ test("the detail holds what the page needs, and opens when the use cannot be rea
     await host.call<Result<ServiceDetail>>(
       "services.read",
       { id: "svc_1" },
-      { permissions: ["ext.hosting.view_services"] },
+      { permissions: ["ext.origin.view_services"] },
     ),
   );
   assert.deepEqual(reader.may, { manage: false, customers: false });
 });
 
 test("what is internal of a service never leaves the worker, nor an email for who may not see it", async () => {
-  const host = hosting();
+  const host = originHost();
   const kept = {
     request_hash: "SECRET-hash",
     lease_token: "SECRET-lease",
@@ -133,7 +133,7 @@ test("what is internal of a service never leaves the worker, nor an email for wh
 });
 
 test("the servers to move to: on, accepted, another one, with room for all the customer has", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { services: [{ memory_mb: 2048 }] });
   const add = (serverId: string, change: object) =>
     host.deplo.servers.push({
@@ -188,7 +188,7 @@ test("the servers to move to: on, accepted, another one, with room for all the c
 });
 
 test("a move is only for a single app that works, to a server with room", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     services: [
       {},
@@ -244,7 +244,7 @@ test("an operation the state does not allow is a refusal in words", async () => 
     const expected = TABLE[op].split(" ");
     for (const [i, state] of STATES.entries()) {
       for (const fn of ["services.lifecycle", "customers.lifecycle"]) {
-        const host = hosting();
+        const host = originHost();
         await seed(host, { services: [{ state }] });
         assert.equal(
           codeOf(await host.call(fn, { serviceId: "svc_1", op })),
@@ -266,7 +266,7 @@ test("an operation the state does not allow is a refusal in words", async () => 
 });
 
 test("while it moves nothing else is done to it, and an unknown operation is refused", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { services: [{ job: "move" }, {}] });
   assert.deepEqual(opsOf({ state: "active", job: "move" }), []);
   for (const op of OPS)
@@ -285,7 +285,7 @@ test("what Deplo refuses is not written down as done", async () => {
   const no = () => {
     throw new DeploError("BAD_INPUT", "Not this one.");
   };
-  const host = hosting({ "apps.suspend": no });
+  const host = originHost({ "apps.suspend": no });
   await seed(host, { services: [{}] });
   for (const fn of ["services.lifecycle", "customers.lifecycle"])
     assert.notEqual(
@@ -297,7 +297,7 @@ test("what Deplo refuses is not written down as done", async () => {
 });
 
 test("only a failed creation is tried again, and it is written who did", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     services: [{ state: "failed", team_id: null, app_id: null }, {}],
   });
@@ -320,7 +320,7 @@ test("only a failed creation is tried again, and it is written who did", async (
 });
 
 test("a call with no id finds nothing: it never acts on the first row there is", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { services: [{ state: "failed" }, {}] });
   for (const [fn, input, code] of [
     ["services.read", {}, "service_not_found"],
@@ -338,7 +338,7 @@ test("a call with no id finds nothing: it never acts on the first row there is",
 });
 
 test("a service whose team Deplo no longer has still opens", async () => {
-  const host = hosting({
+  const host = originHost({
     "usage.read": () => {
       throw new DeploError("NOT_FOUND", "No such team.");
     },
@@ -352,7 +352,7 @@ test("a service whose team Deplo no longer has still opens", async () => {
 });
 
 test("what a suspension could not stop yet is named, of this service alone", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     services: [
       { state: "suspended" },

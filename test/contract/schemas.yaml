@@ -255,7 +255,7 @@ Service:
     ips: [{ address: 203.0.113.10, kind: shared }]
     team: Mario Rossi apps
     app: n8n
-    staff_url: https://panel.example.com/extensions/hosting/customers?customer=55
+    staff_url: https://panel.example.com/extensions/origin/customers?customer=55
     error: null
     created_at: "2026-12-25T10:00:00Z"
     ready_at: "2026-12-25T10:03:10Z"

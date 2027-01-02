@@ -168,7 +168,7 @@ const search: Fn<
   );
   const { kept, less } = nearest(found, time);
   const may = (name: string) =>
-    !!who?.permissions.includes(`ext.hosting.${name}`);
+    !!who?.permissions.includes(`ext.origin.${name}`);
   const names = (servers: { serverName: string }[]) =>
     servers.map((s) => s.serverName);
   const oldest = new Date();

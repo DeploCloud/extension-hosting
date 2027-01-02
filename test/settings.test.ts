@@ -3,19 +3,19 @@ import { test } from "node:test";
 import { insert, writeKv } from "../src/shared/store";
 import type { Page, Result, StaffActionRow } from "../src/shared/types";
 import type { AllSettings } from "../src/staff/settings";
-import { type HostingHost, hosting } from "./host";
+import { type OriginHost, originHost } from "./host";
 import { openPage } from "./page";
 
-const save = (host: HostingHost, input: object) =>
+const save = (host: OriginHost, input: object) =>
   host.call<Result<null>>("settings.save", input);
-const read = async (host: HostingHost) => {
+const read = async (host: OriginHost) => {
   const r = await host.call<Result<AllSettings>>("settings.read");
   assert.ok(r.ok);
   return r.value;
 };
 
 test("a wait of 0 or 61 minutes is refused; a setting not given does not change", async () => {
-  const host = hosting();
+  const host = originHost();
   for (const maxWaitMinutes of [0, 61, 1.5, null]) {
     const r = await save(host, { maxWaitMinutes });
     assert.ok(!r.ok);
@@ -35,7 +35,7 @@ test("a wait of 0 or 61 minutes is refused; a setting not given does not change"
 });
 
 test("every setting has its bounds, and one that does not hold saves none", async () => {
-  const host = hosting();
+  const host = originHost();
   const before = await read(host);
   for (const [name, bad] of Object.entries({
     requestLogMonths: [0, 61],
@@ -55,7 +55,7 @@ test("every setting has its bounds, and one that does not hold saves none", asyn
 });
 
 test("nothing given changes nothing and is not logged", async () => {
-  const host = hosting();
+  const host = originHost();
   assert.ok((await save(host, {})).ok);
   const r = await host.call<Result<Page<StaffActionRow>>>(
     "settings.staff_actions",
@@ -65,10 +65,10 @@ test("nothing given changes nothing and is not logged", async () => {
 });
 
 test("the settings Deplo does not take leave ours as they were", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(() => writeKv("settings", { maxWaitMinutes: 15 }));
-  const real = host.answers["hosting.settings.write"] as (i: object) => unknown;
-  host.answers["hosting.settings.write"] = (input: { op: string }) => {
+  const real = host.answers["origin.settings.write"] as (i: object) => unknown;
+  host.answers["origin.settings.write"] = (input: { op: string }) => {
     if (input.op === "write") throw new Error("down");
     return real(input);
   };
@@ -78,7 +78,7 @@ test("the settings Deplo does not take leave ours as they were", async () => {
 });
 
 test("the servers that did not take the new days are named after the save", async (t) => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.notApplied = ["eu-2", "eu-3"];
   assert.deepEqual(await save(host, { connectionLogDays: 30 }), {
     ok: true,
@@ -99,7 +99,7 @@ test("the servers that did not take the new days are named after the save", asyn
 });
 
 test("deleting closed services at once is asked first", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { graceDays } = await read(host);
   const page = await openPage(t, host, "settings");
   await page.set("graceDays", "0");
@@ -116,13 +116,13 @@ test("deleting closed services at once is asked first", async (t) => {
 });
 
 test("a skipped step can be brought back from here", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.call("overview.skip", { step: "email", skipped: true });
   assert.deepEqual((await read(host)).skipped, ["email"]);
 });
 
 test("the staff log pages from the newest", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     for (let i = 0; i < 51; i++)
       await insert("staff_actions", {
@@ -144,7 +144,7 @@ test("the staff log pages from the newest", async () => {
 });
 
 test("bringing a step back leaves what is being written", async (t) => {
-  const host = hosting();
+  const host = originHost();
   for (const step of ["email", "brand"])
     await host.call("overview.skip", { step, skipped: true });
   const page = await openPage(t, host, "settings");
@@ -158,7 +158,7 @@ test("bringing a step back leaves what is being written", async (t) => {
 });
 
 test("the same number written another way is nothing to save", async (t) => {
-  const page = await openPage(t, hosting(), "settings");
+  const page = await openPage(t, originHost(), "settings");
   await page.set("cpuOvercommit", "2.50");
   await page.press("Save");
   assert.ok(!page.buttons().includes("Save"));

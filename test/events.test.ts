@@ -6,7 +6,7 @@ import { call } from "../src/shared/host";
 import { all, insert } from "../src/shared/store";
 import type { CallbackRow, ServiceRow } from "../src/shared/types";
 import { problems } from "./contract";
-import { aCustomer, aService, type HostingHost, hosting } from "./host";
+import { aCustomer, aService, type OriginHost, originHost } from "./host";
 
 const MB = 1024 ** 2;
 const START = Date.parse("2026-12-26T10:00:00.000Z");
@@ -31,7 +31,7 @@ const team = (mb: number): NonNullable<TeamUsage["usage"]> => ({
 
 /** A team with these services: a single app gets its App, as the engine would have left it. */
 async function world(services: Partial<ServiceRow>[], answers = {}) {
-  const host = hosting(answers);
+  const host = originHost(answers);
   const { deplo } = host;
   const { userId } = deplo.addUser({ email: "mario@example.com" });
   const made = await host.inside(async () => {
@@ -65,12 +65,12 @@ async function world(services: Partial<ServiceRow>[], answers = {}) {
   });
   return { host, deplo, ...made };
 }
-const warnings = (host: HostingHost) =>
+const warnings = (host: OriginHost) =>
   host.inside(() =>
     all("callbacks", { type: "service.usage_warning" }),
   ) as Promise<CallbackRow[]>;
 const said = (r: CallbackRow) => JSON.parse(r.body);
-const high = (host: HostingHost, teamId: string) =>
+const high = (host: OriginHost, teamId: string) =>
   host.event("team.usage_high", { teamId });
 
 test("80% twice in a month is one warning, a new month another", async () => {

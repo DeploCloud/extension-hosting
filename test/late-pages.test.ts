@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { insert } from "../src/shared/store";
-import { aProduct, hosting } from "./host";
+import { aProduct, originHost } from "./host";
 import { held, openPage } from "./page";
 import { seed } from "./staff-fixtures";
 
@@ -24,7 +24,7 @@ for (const { area, read, first, second } of [
   },
 ])
   test(`${area}: of two opened in a row the last one stays, whatever answers last`, async (t) => {
-    const host = hosting();
+    const host = originHost();
     await seed(host, {
       customers: [{}, { name: "Anna Verdi" }],
       services: [{}, { product_name: "Pack" }],
@@ -46,7 +46,7 @@ for (const [area, query] of [
   ["services", { service: "svc_1" }],
 ] as const)
   test(`${area}: who went back to the list stays there when the change is done`, async (t) => {
-    const host = hosting();
+    const host = originHost();
     await seed(host, { services: [{ state: "suspended" }] });
     const page = await openPage(t, host, area, { query });
     const answers = held(host, `${area}.lifecycle`);
@@ -60,7 +60,7 @@ for (const [area, query] of [
   });
 
 test("products: what is being written stays when another one goes on sale", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(() => insert("products", aProduct({ active: false })));
   const page = await openPage(t, host, "products");
   const answers = held(host, "products.activate");
@@ -76,7 +76,7 @@ test("products: what is being written stays when another one goes on sale", asyn
 });
 
 test("integrations: what is being written stays when another one opens late", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {});
   const page = await openPage(t, host, "integrations");
   const answers = held(host, "integrations.list");
@@ -92,7 +92,7 @@ test("integrations: what is being written stays when another one opens late", as
 });
 
 test("email: a save that ends after a change of language is kept for its own", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const page = await openPage(t, host, "email");
   await page.press("Write your own");
   await page.set("subject", "Hello");

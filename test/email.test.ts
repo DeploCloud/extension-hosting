@@ -3,16 +3,16 @@ import { test } from "node:test";
 import { all, readKv } from "../src/shared/store";
 import type { EmailTexts, Result } from "../src/shared/types";
 import type { EmailSettings } from "../src/staff/email";
-import { type HostingHost, hosting } from "./host";
+import { type OriginHost, originHost } from "./host";
 import { openPage } from "./page";
 
 const IT = {
   subject: "Benvenuto {name}",
   text: "Ciao {name}, {service}: {link}",
 };
-const save = (host: HostingHost, texts: Partial<EmailTexts>) =>
+const save = (host: OriginHost, texts: Partial<EmailTexts>) =>
   host.call<Result<null>>("email.save", { texts });
-const read = async (host: HostingHost) => {
+const read = async (host: OriginHost) => {
   const r = await host.call<Result<EmailSettings>>("email.read");
   assert.ok(r.ok);
   return r.value;
@@ -24,7 +24,7 @@ const refused = async (answer: Promise<Result<unknown>>) => {
 };
 
 test("an email text without {link} is refused", async () => {
-  const host = hosting();
+  const host = originHost();
   assert.deepEqual(
     await refused(save(host, { en: { subject: "Hello", text: "Come in" } })),
     ["link_missing", "text"],
@@ -33,7 +33,7 @@ test("an email text without {link} is refused", async () => {
 });
 
 test("a language given is saved, one left empty goes back to the default, the others stay", async () => {
-  const host = hosting();
+  const host = originHost();
   const EN = { subject: "Hello", text: "Come in: {link}" };
   await save(host, { it: IT, en: EN });
   assert.deepEqual((await read(host)).texts, { it: IT, en: EN });
@@ -42,7 +42,7 @@ test("a language given is saved, one left empty goes back to the default, the ot
 });
 
 test("half a text, a subject of two lines and an unknown language are refused", async () => {
-  const host = hosting();
+  const host = originHost();
   const cases: [unknown, string][] = [
     [{ en: { subject: "", text: "{link}" } }, "subject"],
     [{ en: { subject: "Hello", text: "" } }, "text"],
@@ -64,7 +64,7 @@ test("half a text, a subject of two lines and an unknown language are refused", 
 });
 
 test("a test that leaves is remembered; one that does not is not", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.addUser({ email: "staff@example.com", staff: true });
   const send = (to: string) =>
     host.call<Result<null>>(
@@ -92,7 +92,7 @@ test("a test that leaves is remembered; one that does not is not", async () => {
 });
 
 test("a mail server that is off is said, and nothing is remembered", async () => {
-  const host = hosting();
+  const host = originHost();
   host.loseAnswer("email.send");
   host.deplo.addUser({ email: "staff@example.com" });
   const mail = { to: "staff@example.com", locale: "en", mail: IT };
@@ -104,7 +104,7 @@ test("a mail server that is off is said, and nothing is remembered", async () =>
 });
 
 test("a name with a dollar sign arrives as it is", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.addUser({ email: "a@example.com" });
   await host.call(
     "email.test",
@@ -119,7 +119,7 @@ test("a name with a dollar sign arrives as it is", async () => {
 });
 
 test("a test sends the text it is given and saves nothing, and a wrong text does not leave", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.addUser({ email: "a@example.com" });
   await save(host, { en: IT });
   const send = (mail: object) =>
@@ -143,7 +143,7 @@ test("a test sends the text it is given and saves nothing, and a wrong text does
 });
 
 test("the page tests what is written there, and leaves the customers' text alone", async (t) => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.addUser({ email: "a@example.com" });
   await save(host, { en: IT });
   const page = await openPage(t, host, "email");
@@ -158,7 +158,7 @@ test("the page tests what is written there, and leaves the customers' text alone
 });
 
 test("going back to the standard text asks first, and shows it", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await save(host, { en: IT });
   const { defaults } = await read(host);
   const page = await openPage(t, host, "email");
@@ -177,7 +177,7 @@ test("going back to the standard text asks first, and shows it", async (t) => {
 });
 
 test("a text that ends with an empty line has nothing left to save once saved", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await save(host, { en: IT });
   const page = await openPage(t, host, "email");
   await page.set("text", `${IT.text}\nBye\n`);
@@ -187,7 +187,7 @@ test("a text that ends with an empty line has nothing left to save once saved", 
 });
 
 test("without an email service nothing can be tested", async (t) => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.settings.emailSet = false;
   const page = await openPage(t, host, "email");
   assert.equal(page.button("Send the test").disabled, true);
@@ -195,7 +195,7 @@ test("without an email service nothing can be tested", async (t) => {
 });
 
 test("the staff log says which languages changed, never the words", async () => {
-  const host = hosting();
+  const host = originHost();
   await save(host, { it: IT });
   const [log] = await host.inside(() => all("staff_actions"));
   assert.equal(log.action, "email.save");

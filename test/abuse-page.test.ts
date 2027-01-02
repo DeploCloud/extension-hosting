@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hosting } from "./host";
+import { originHost } from "./host";
 import { openPage } from "./page";
 import { twoCustomers } from "./sold";
 
 test("the form asks in words for what is missing, field by field", async (t) => {
-  const page = await openPage(t, hosting(), "abuse");
+  const page = await openPage(t, originHost(), "abuse");
   await page.press("Search");
   assert.equal(
     page.wrong("ip"),
@@ -21,7 +21,7 @@ test("the form asks in words for what is missing, field by field", async (t) => 
 });
 
 test("visits need a domain, and never read the connections instead", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const page = await openPage(t, host, "abuse");
   await page.set("look", "visits");
   page.control("ip").value = "203.0.113.11";
@@ -35,7 +35,7 @@ test("visits need a domain, and never read the connections instead", async (t) =
 });
 
 test("an hour in UTC is asked in UTC, seconds too", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const page = await openPage(t, host, "abuse");
   page.control("ip").value = "203.0.113.11";
@@ -52,7 +52,7 @@ test("an hour in UTC is asked in UTC, seconds too", async (t) => {
 });
 
 test("a search that dies of time says to use less of it", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { DeploError } = await import("@deplocloud/sdk/ui");
   host.call = () => Promise.reject(new DeploError("TIMEOUT", "over"));
   const page = await openPage(t, host, "abuse");
@@ -63,7 +63,7 @@ test("a search that dies of time says to use less of it", async (t) => {
 });
 
 test("a result opens only what the person may see", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   Object.assign(host.deplo.abuse, {
     searched: 1,
@@ -98,7 +98,7 @@ test("a result opens only what the person may see", async (t) => {
   const opens = async (...may: string[]) => {
     const page = await openPage(t, host, "abuse", {
       who: {
-        permissions: ["search_abuse", ...may].map((p) => `ext.hosting.${p}`),
+        permissions: ["search_abuse", ...may].map((p) => `ext.origin.${p}`),
       },
     });
     page.control("ip").value = "203.0.113.11";

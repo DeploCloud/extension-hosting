@@ -18,7 +18,7 @@ export const json = (path: string) =>
 type Handler = (...args: unknown[]) => unknown;
 const never = () => new Promise<never>(() => {});
 
-export class HostingHost extends FakeHost {
+export class OriginHost extends FakeHost {
   readonly deplo: Deplo;
   private lost: string[] = [];
   private stopAfter: number | null = null;
@@ -145,11 +145,11 @@ export class HostingHost extends FakeHost {
 export const utc = (at: string | null | undefined) =>
   at ? new Date(at).toISOString() : at;
 
-export const hosting = (answers?: Answers) => new HostingHost(answers);
+export const originHost = (answers?: Answers) => new OriginHost(answers);
 
 /** One request of a billing. `path` is what follows /v1, query included. */
 export async function billing(
-  host: HostingHost,
+  host: OriginHost,
   method: "GET" | "POST" | "PATCH",
   path: string,
   body?: unknown,

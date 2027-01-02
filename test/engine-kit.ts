@@ -17,7 +17,7 @@ import type {
   ServiceRow,
 } from "../src/shared/types";
 import { problems } from "./contract";
-import { aCustomer, aService, type HostingHost, hosting } from "./host";
+import { aCustomer, aService, type OriginHost, originHost } from "./host";
 
 export const NOW = Date.parse("2026-12-25T12:00:00.000Z");
 /** Past the lease of a dead run, and the wait of any step. */
@@ -54,7 +54,7 @@ type Fault = "UNAVAILABLE" | "INTERNAL" | "BAD_INPUT";
 
 /** A host with a clock of its own, over a Deplo that says no as the real one does. */
 export class Lab {
-  readonly host: HostingHost = hosting();
+  readonly host: OriginHost = originHost();
   readonly deplo = this.host.deplo;
   /** How many times Deplo did each action. */
   readonly did = new Map<string, number>();
@@ -71,7 +71,7 @@ export class Lab {
     for (const [action, answer] of Object.entries(this.host.answers)) {
       if (typeof answer !== "function") continue;
       this.host.answers[action] = (input: never) => {
-        if (action === "hosting.settings.write") return answer(input);
+        if (action === "origin.settings.write") return answer(input);
         const hit = ++this.asked === this.fault?.nth;
         const no = () =>
           new DeploError(this.fault!.code, `${action} was lost.`);

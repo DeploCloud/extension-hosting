@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { anIp, hosting } from "./host";
+import { anIp, originHost } from "./host";
 import { openPage } from "./page";
 import { seed, twoCustomers } from "./sold";
 
 const FREE = "203.0.113.11";
-const holders = (host: ReturnType<typeof hosting>) =>
+const holders = (host: ReturnType<typeof originHost>) =>
   host.deplo.assignments.filter((a) => !a.releasedAt).map((a) => a.address);
 
 test("a gift that stopped half way is marked, and Finish ends it", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, {
     service_ips: [
@@ -26,7 +26,7 @@ test("a gift that stopped half way is marked, and Finish ends it", async (t) => 
 });
 
 test("a new use is asked before it is set, and Cancel leaves it as it was", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const page = await openPage(t, host, "ips");
   const usage = () =>
@@ -53,7 +53,7 @@ test("a new use is asked before it is set, and Cancel leaves it as it was", asyn
 });
 
 test("the usual address says why it cannot be dedicated", async (t) => {
-  const page = await openPage(t, hosting(), "ips");
+  const page = await openPage(t, originHost(), "ips");
   const [use] = page.body
     .all("select")
     .filter((s) => s.all("option").length === 3);
@@ -65,7 +65,7 @@ test("the usual address says why it cannot be dedicated", async (t) => {
 });
 
 test("an address is given to a service found by its customer", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const page = await openPage(t, host, "ips");
   await page.press("Give to a service");
@@ -85,7 +85,7 @@ test("an address is given to a service found by its customer", async (t) => {
 });
 
 test("who had an address opens in a window of its own", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const page = await openPage(t, host, "ips");
   await page.press("History");

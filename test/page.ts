@@ -1,5 +1,5 @@
 import type { UI } from "@deplocloud/sdk/ui";
-import { type HostingHost, json } from "./host";
+import { type OriginHost, json } from "./host";
 
 /** As much of a browser as the pages use: no layout, no styles, no parsing. */
 class FakeNode {
@@ -171,7 +171,7 @@ class FakeImage extends El {}
 const turn = () => new Promise((done) => setImmediate(done));
 
 /** From now on each answer of `fn` waits until it is let go: the nth function lets the nth go. */
-export function held(host: HostingHost, fn: string) {
+export function held(host: OriginHost, fn: string) {
   const go: (() => void)[] = [];
   const real = host.call.bind(host);
   host.call = (async (name: string, ...rest: [unknown]) => {
@@ -193,7 +193,7 @@ let real: (readonly [string, PropertyDescriptor | undefined])[] | undefined;
 /** A page of ours open over `host`, as the person sees it. Undone after the test. */
 export async function openPage(
   after: { after(undo: () => void): void },
-  host: HostingHost,
+  host: OriginHost,
   area: string,
   {
     query = {},

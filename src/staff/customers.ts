@@ -104,7 +104,7 @@ const read: Fn<{ id: string }, CustomerCard> = async ({ id }, who) => {
       },
     ),
     one("integrations", { id: customer.integration_id }),
-    call("hosting.settings.write", { op: "read" }),
+    call("origin.settings.write", { op: "read" }),
   ]);
   // Deplo does not tell when a customer chooses a password: the card is where staff look for it.
   if (user && user.activated !== customer.activated) {
@@ -112,7 +112,7 @@ const read: Fn<{ id: string }, CustomerCard> = async ({ id }, who) => {
     await setCustomer(customer, { activated: user.activated });
   }
   const may = (name: string) =>
-    !!who?.permissions.includes(`ext.hosting.${name}`);
+    !!who?.permissions.includes(`ext.origin.${name}`);
   return ok({
     customer,
     services: (services as ServiceRow[]).map(shown),

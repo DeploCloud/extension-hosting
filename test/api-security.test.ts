@@ -71,10 +71,7 @@ test("a request with no key that passes asks Deplo for nothing but its own table
   for (const key of [undefined, "wrong", `${KEY_A.slice(0, -1)}z`])
     assert.deepEqual(await asked(key, "/ping"), [401]);
   assert.deepEqual(await asked(KEY_A, "/nothing"), [404]);
-  assert.deepEqual(await asked(KEY_A, "/ping"), [
-    200,
-    "hosting.settings.write",
-  ]);
+  assert.deepEqual(await asked(KEY_A, "/ping"), [200, "origin.settings.write"]);
 });
 
 test("with billing B's key: A's orders and customers are 404, and lists and usage leave them out", async () => {

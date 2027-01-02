@@ -1,4 +1,4 @@
-import type { HostingSettings } from "@deplocloud/sdk/manifest";
+import type { OriginSettings } from "@deplocloud/sdk/manifest";
 import { call } from "../shared/host";
 import { logStaff } from "../shared/log";
 import { all, readKv, type Settings, settings, writeKv } from "../shared/store";
@@ -13,13 +13,13 @@ import {
 
 /** Ours, and the ones Deplo keeps. */
 export type AllSettings = Settings &
-  HostingSettings & {
+  OriginSettings & {
     /** The steps of "Start selling" that staff skipped. */
     skipped: string[];
   };
 export type Editable = Settings &
   Pick<
-    HostingSettings,
+    OriginSettings,
     "graceDays" | "connectionLogDays" | "accessLogDays" | "cpuOvercommit"
   >;
 
@@ -44,7 +44,7 @@ export const RANGES: Record<keyof Editable, readonly [number, number]> = {
 const read: Fn<Record<string, never>, AllSettings> = async () =>
   ok({
     ...(await settings()),
-    ...(await call("hosting.settings.write", { op: "read" })),
+    ...(await call("origin.settings.write", { op: "read" })),
     skipped: (await readKv("selling.skipped")) ?? [],
   });
 
@@ -77,7 +77,7 @@ const save: Fn<Partial<Editable>, { notApplied: string[] }> = async (
   const [ours, deplos] = [pick(OURS), pick(DEPLOS)];
   // Deplo's first: it is the one that can refuse.
   const { notApplied } = Object.keys(deplos).length
-    ? await call("hosting.settings.write", { op: "write", ...deplos })
+    ? await call("origin.settings.write", { op: "write", ...deplos })
     : { notApplied: [] };
   if (Object.keys(ours).length)
     await writeKv("settings", { ...(await settings()), ...ours });

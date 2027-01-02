@@ -11,14 +11,14 @@ import {
 } from "../src/shared/types";
 import type { ProductInput } from "../src/staff/products";
 import { anActive } from "./engine-kit";
-import { aProduct, hosting, type HostingHost, utc } from "./host";
+import { aProduct, originHost, type OriginHost, utc } from "./host";
 import { openPage } from "./page";
 import { refused, seed, staffActions, value } from "./sold";
 import panel from "../panel.json" with { type: "json" };
 
 const { active: _a, created_at: _c, updated_at: _u, ...WHOLE } = aProduct();
 const save = (
-  host: HostingHost,
+  host: OriginHost,
   change: Record<string, unknown> = {},
   create?: boolean,
 ) =>
@@ -28,7 +28,7 @@ const save = (
   });
 
 test("a product that does not hold is refused field by field", async () => {
-  const host = hosting();
+  const host = originHost();
   const cases: [Record<string, unknown>, string][] = [
     [{ id: "" }, "id"],
     [{ id: "N8N small" }, "id"],
@@ -71,7 +71,7 @@ test("a product that does not hold is refused field by field", async () => {
 });
 
 test("a link to upgrade that Deplo would refuse is refused here", async () => {
-  const host = hosting();
+  const host = originHost();
   const deploTakes = (upgradeUrl: string) =>
     instanceInputs["teams.quota"].safeParse({
       teamId: "team_1",
@@ -136,7 +136,7 @@ test("the ranges of the limits are the ones Deplo accepts", () => {
 });
 
 test("a single App is refused what only a package may have", async () => {
-  const host = hosting();
+  const host = originHost();
   const large = { memory_mb: 2 * 1_048_576 };
   assert.deepEqual(refused(await save(host, large)), [
     "invalid_value",
@@ -146,7 +146,7 @@ test("a single App is refused what only a package may have", async () => {
 });
 
 test("a product is saved whole, off sale, and saving again keeps it on sale", async () => {
-  const host = hosting();
+  const host = originHost();
   const saved = value(
     await save(host, {
       name: " n8n Small ",
@@ -177,7 +177,7 @@ test("a product is saved whole, off sale, and saving again keeps it on sale", as
 });
 
 test("a new product never takes the place of one with the same id", async () => {
-  const host = hosting();
+  const host = originHost();
   value(await save(host, {}, true));
   assert.deepEqual(refused(await save(host, { name: "Other" }, true)), [
     "already_exists",
@@ -215,7 +215,7 @@ test("changing a product leaves a sold service as it was", async (t) => {
 });
 
 test("a variant that asks for a secret cannot be sold", async () => {
-  const host = hosting();
+  const host = originHost();
   const secret = { template_slug: "assistant", variant_slug: "cloud" };
   assert.deepEqual(refused(await save(host, secret)), [
     "asks_secret",
@@ -232,7 +232,7 @@ test("a variant that asks for a secret cannot be sold", async () => {
 });
 
 test("every value the app asks for is in the product, and nothing else is kept", async () => {
-  const host = hosting();
+  const host = originHost();
   const queue = { variant_slug: "queue" };
   for (const inputs of [{}, { QUEUE_NAME: "  " }, { QUEUE_NAME: 3 }])
     assert.deepEqual(
@@ -251,7 +251,7 @@ test("every value the app asks for is in the product, and nothing else is kept",
 });
 
 test("an app that opens ports is sold only with an address of its own", async () => {
-  const host = hosting();
+  const host = originHost();
   const game = { template_slug: "minecraft", variant_slug: "java" };
   assert.deepEqual(refused(await save(host, game)), [
     "invalid_value",
@@ -261,7 +261,7 @@ test("an app that opens ports is sold only with an address of its own", async ()
 });
 
 test("a package keeps no app, and a shared address is always one", async () => {
-  const host = hosting();
+  const host = originHost();
   const saved = value(
     await save(host, {
       mode: "managed",
@@ -278,7 +278,7 @@ test("a package keeps no app, and a shared address is always one", async () => {
 });
 
 test("a catalog that does not answer saves nothing, and a package does not need it", async () => {
-  const host = hosting({
+  const host = originHost({
     "templates.read": () => {
       throw new DeploError("UNAVAILABLE", "no catalog");
     },
@@ -291,7 +291,7 @@ test("a catalog that does not answer saves nothing, and a package does not need 
 });
 
 test("products.activate names what is not there, and each write leaves one staff action", async () => {
-  const host = hosting();
+  const host = originHost();
   assert.deepEqual(
     refused(await host.call("products.activate", { id: "no", active: true })),
     ["product_not_found"],
@@ -312,8 +312,8 @@ test("products.activate names what is not there, and each write leaves one staff
 
 test("a catalog that comes back leaves what was written in the form", async (t) => {
   let down = true;
-  const real = hosting().answers["templates.read"] as (i: object) => unknown;
-  const host = hosting({
+  const real = originHost().answers["templates.read"] as (i: object) => unknown;
+  const host = originHost({
     "templates.read": (input: object) => {
       if (down) throw new DeploError("UNAVAILABLE", "no catalog");
       return real(input);
@@ -340,7 +340,7 @@ async function toTheEnd(page: Awaited<ReturnType<typeof openPage>>) {
 }
 
 test("the form follows the kind of product, and tells a wrong number its range", async (t) => {
-  const page = await openPage(t, hosting(), "products");
+  const page = await openPage(t, originHost(), "products");
   await page.press("New product");
   await page.set("name", "Pack");
   assert.equal(page.control("id").value, "pack");
@@ -363,7 +363,7 @@ test("the form follows the kind of product, and tells a wrong number its range",
 });
 
 test("a step done says what was chosen in it", async (t) => {
-  const page = await openPage(t, hosting(), "products");
+  const page = await openPage(t, originHost(), "products");
   await page.press("New product");
   await page.set("mode", "app");
   await page.press("Next");
@@ -371,7 +371,7 @@ test("a step done says what was chosen in it", async (t) => {
 });
 
 test("a limit refused while editing opens the tab it is in", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { products: [aProduct({})] });
   const page = await openPage(t, host, "products");
   await page.press("Edit");
@@ -384,7 +384,7 @@ test("a limit refused while editing opens the tab it is in", async (t) => {
 });
 
 test("a product without any limit goes on sale only after a yes", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const none = Object.fromEntries(LIMIT_NAMES.map((l) => [l, null]));
   await seed(host, { products: [aProduct({ ...none, active: false })] });
   const active = async () =>
@@ -400,7 +400,7 @@ test("a product without any limit goes on sale only after a yes", async (t) => {
 });
 
 test("a product on sale loses its last limit only after a yes", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const none = Object.fromEntries(LIMIT_NAMES.map((l) => [l, null]));
   await seed(host, {
     products: [aProduct({ ...none, memory_mb: 1024, active: true })],
@@ -420,7 +420,7 @@ test("a product on sale loses its last limit only after a yes", async (t) => {
 });
 
 test("a half where only a whole number goes is told so", async (t) => {
-  const page = await openPage(t, hosting(), "products");
+  const page = await openPage(t, originHost(), "products");
   await page.press("New product");
   await page.set("name", "Pack");
   assert.equal(page.control("id").value, "pack");
@@ -440,7 +440,7 @@ test("a half where only a whole number goes is told so", async (t) => {
 });
 
 test("the wizard goes on from the App only once one is picked", async (t) => {
-  const page = await openPage(t, hosting(), "products");
+  const page = await openPage(t, originHost(), "products");
   await page.press("New product");
   await page.press("Next");
   assert.equal(page.button("Next").disabled, true);

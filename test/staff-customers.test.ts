@@ -8,12 +8,12 @@ import type {
   CustomerListed,
   ExportPart,
 } from "../src/staff/customers";
-import { type HostingHost, hosting, utc } from "./host";
+import { type OriginHost, originHost, utc } from "./host";
 import { actions, codeOf, good, seed } from "./staff-fixtures";
 
-const customer = (host: HostingHost, id = "cus_1") =>
+const customer = (host: OriginHost, id = "cus_1") =>
   host.inside(() => one("customers", { id }));
-const list = async (host: HostingHost, input: object) =>
+const list = async (host: OriginHost, input: object) =>
   good(
     await host.call<Result<Page<CustomerListed>>>("customers.list", {
       page: 0,
@@ -22,7 +22,7 @@ const list = async (host: HostingHost, input: object) =>
   );
 
 test("search finds by name, email and number, and % is a letter like another", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     customers: [
       { name: "Mario Rossi", email: "mario@example.com", billing_id: "55" },
@@ -47,7 +47,7 @@ test("search finds by name, email and number, and % is a letter like another", a
 });
 
 test("a search that three columns answer pages without a gap or a double", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     customers: Array.from({ length: 120 }, (_, i) => ({
       name: i % 3 ? `x${i}` : `acme ${i}`,
@@ -67,7 +67,7 @@ test("a search that three columns answer pages without a gap or a double", async
 });
 
 test("the list learns who chose a password since", async () => {
-  const host = hosting();
+  const host = originHost();
   const users = [true, false].map((activated, i) =>
     host.deplo.addUser({ email: `u${i}@example.com`, activated }),
   );
@@ -89,7 +89,7 @@ test("the list learns who chose a password since", async () => {
 });
 
 test("the card says who they are, what they have, and learns that they activated", async () => {
-  const host = hosting();
+  const host = originHost();
   const user = host.deplo.addUser({
     email: "mario@example.com",
     activated: true,
@@ -113,7 +113,7 @@ test("the card says who they are, what they have, and learns that they activated
 });
 
 test("a user Deplo no longer has is none, and another one can be linked", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { customers: [{ user_id: "usr_gone" }] });
   const { user } = good(
     await host.call<Result<CustomerCard>>("customers.read", { id: "cus_1" }),
@@ -137,7 +137,7 @@ test("a user Deplo no longer has is none, and another one can be linked", async 
 });
 
 test("linking refuses a staff account and a user linked in the same billing", async () => {
-  const host = hosting();
+  const host = originHost();
   const taken = host.deplo.addUser({ email: "taken@example.com" });
   host.deplo.addUser({ email: "staff@example.com", staff: true });
   const elsewhere = host.deplo.addUser({ email: "other@example.com" });
@@ -182,7 +182,7 @@ test("linking refuses a staff account and a user linked in the same billing", as
 });
 
 test("who was refused for their email is listed with no account, and goes on once linked", async () => {
-  const host = hosting();
+  const host = originHost();
   const known = host.deplo.addUser({
     email: "mario@example.com",
     activated: true,
@@ -207,7 +207,7 @@ test("who was refused for their email is listed with no account, and goes on onc
 });
 
 test("the link goes to who has not activated yet, and never to nobody", async () => {
-  const host = hosting();
+  const host = originHost();
   const waiting = host.deplo.addUser({ email: "mario@example.com" });
   const done = host.deplo.addUser({ email: "b@example.com", activated: true });
   const staff = host.deplo.addUser({ email: "c@example.com", staff: true });
@@ -240,7 +240,7 @@ test("the link goes to who has not activated yet, and never to nobody", async ()
 });
 
 test("every write leaves one staff action, and it holds no link and no email text", async () => {
-  const host = hosting();
+  const host = originHost();
   const user = host.deplo.addUser({ email: "mario@example.com" });
   host.deplo.addUser({ email: "new@example.com", name: "Mario" });
   await seed(host, {
@@ -293,7 +293,7 @@ test("the export pages to the end and holds no secret", async () => {
     2: page(2, "3"),
     3: page(3, null),
   };
-  const host = hosting({
+  const host = originHost({
     "users.export": ({ cursor }: { cursor?: string }) =>
       pages[cursor ?? "first"],
   });
@@ -344,7 +344,7 @@ test("the export pages to the end and holds no secret", async () => {
 });
 
 test("an export that starts from the middle is written down too", async () => {
-  const host = hosting({ "users.export": page(9, null) });
+  const host = originHost({ "users.export": page(9, null) });
   const user = host.deplo.addUser({ email: "mario@example.com" });
   await seed(host, { customers: [{ user_id: user.userId }] });
   good(
@@ -357,7 +357,7 @@ test("an export that starts from the middle is written down too", async () => {
 });
 
 test("a customer with no account is exported with what the billing sent", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, { customers: [{}, { user_id: "usr_gone" }] });
   for (const id of ["cus_1", "cus_2"]) {
     const { part, cursor } = good(

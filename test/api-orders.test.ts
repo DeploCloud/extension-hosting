@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
 import { insert, update, writeKv } from "../src/shared/store";
 import { ask, connected, ORDER, put, rows, short } from "./api-helpers";
-import { aCustomer, aProduct, aService, type HostingHost } from "./host";
+import { aCustomer, aProduct, aService, type OriginHost } from "./host";
 
-const order = (host: HostingHost, change: object = {}) =>
+const order = (host: OriginHost, change: object = {}) =>
   ask(host, "POST", "/services", { ...ORDER, ...change });
 const selling = async (answers = {}, product = {}) => {
   const host = await connected(answers);
@@ -413,7 +413,7 @@ test("a customer who is staff now buys nothing new; what they have stays as it i
 });
 
 test("after email_in_use the order goes on once staff link the user, the user is gone or the billing has another email", async () => {
-  const ways: Record<string, (host: HostingHost, userId: string) => unknown> = {
+  const ways: Record<string, (host: OriginHost, userId: string) => unknown> = {
     linked: (host, user_id) =>
       host.inside(() => update("customers", { billing_id: "55" }, { user_id })),
     gone: (host, userId) => host.deplo.users.delete(userId),

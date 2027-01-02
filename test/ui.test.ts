@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hosting } from "./host";
+import { originHost } from "./host";
 import { openPage } from "./page";
 
 test("a number out of its range is told its range, in the person's numbers", async (t) => {
-  const page = await openPage(t, hosting(), "settings");
+  const page = await openPage(t, originHost(), "settings");
   await page.set("maxWaitMinutes", "99");
   await page.press("Save");
   assert.equal(
@@ -26,7 +26,7 @@ test("a number out of its range is told its range, in the person's numbers", asy
 });
 
 test("a field with a text of its own is told that text", async (t) => {
-  const page = await openPage(t, hosting(), "email");
+  const page = await openPage(t, originHost(), "email");
   await page.set("to", "nobody");
   await page.press("Send the test");
   assert.equal(page.wrong("to"), "Enter an email address.");

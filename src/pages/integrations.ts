@@ -559,7 +559,7 @@ export async function render(ctx: Ctx) {
           : copyField(
               ctx,
               t("ui.integrations.api.url"),
-              `${panelUrl}/api/extensions/hosting/hooks/billing/v1`,
+              `${panelUrl}/api/extensions/origin/hooks/billing/v1`,
             ),
         once(
           "key",

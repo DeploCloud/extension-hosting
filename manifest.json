@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "slug": "hosting",
+  "slug": "origin",
   "name": "Origin",
   "description": "Sells ready Apps and resource packages to your customers, driven by your billing system.",
-  "version": "0.2.8",
+  "version": "0.3.0",
   "author": {
     "name": "DeploCloud",
     "url": "https://deplo.build"
   },
   "license": "AGPL-3.0-only",
-  "profile": "hosting",
+  "profile": "origin",
   "compat": {
     "apiVersion": "v1",
     "deploMin": "1.0.2",
@@ -50,7 +50,7 @@
     "abuse.search",
     "email.send",
     "destinations.approve",
-    "hosting.settings.write",
+    "origin.settings.write",
     "servers.accept",
     "apps.read",
     "apps.configure",
@@ -69,7 +69,7 @@
   ],
   "user_permissions": [
     {
-      "name": "ext.hosting.view_overview",
+      "name": "ext.origin.view_overview",
       "label": "See the overview",
       "reach": "instance",
       "defaults": {
@@ -79,7 +79,7 @@
       }
     },
     {
-      "name": "ext.hosting.view_customers",
+      "name": "ext.origin.view_customers",
       "label": "See customers",
       "reach": "instance",
       "defaults": {
@@ -89,7 +89,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_customers",
+      "name": "ext.origin.manage_customers",
       "label": "Manage customers",
       "reach": "instance",
       "defaults": {
@@ -99,7 +99,7 @@
       }
     },
     {
-      "name": "ext.hosting.view_services",
+      "name": "ext.origin.view_services",
       "label": "See services",
       "reach": "instance",
       "defaults": {
@@ -109,7 +109,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_services",
+      "name": "ext.origin.manage_services",
       "label": "Manage services",
       "reach": "instance",
       "defaults": {
@@ -119,7 +119,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_products",
+      "name": "ext.origin.manage_products",
       "label": "Manage products",
       "reach": "instance",
       "defaults": {
@@ -129,7 +129,7 @@
       }
     },
     {
-      "name": "ext.hosting.view_servers",
+      "name": "ext.origin.view_servers",
       "label": "See servers",
       "reach": "instance",
       "defaults": {
@@ -139,7 +139,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_servers",
+      "name": "ext.origin.manage_servers",
       "label": "Accept servers for customers",
       "reach": "instance",
       "defaults": {
@@ -149,7 +149,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_ip_pool",
+      "name": "ext.origin.manage_ip_pool",
       "label": "Manage IP addresses",
       "reach": "instance",
       "defaults": {
@@ -159,7 +159,7 @@
       }
     },
     {
-      "name": "ext.hosting.search_abuse",
+      "name": "ext.origin.search_abuse",
       "label": "Search the logs",
       "reach": "instance",
       "defaults": {
@@ -169,7 +169,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_integrations",
+      "name": "ext.origin.manage_integrations",
       "label": "Manage billing integrations",
       "reach": "instance",
       "defaults": {
@@ -179,7 +179,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_email",
+      "name": "ext.origin.manage_email",
       "label": "Manage emails",
       "reach": "instance",
       "defaults": {
@@ -189,7 +189,7 @@
       }
     },
     {
-      "name": "ext.hosting.manage_settings",
+      "name": "ext.origin.manage_settings",
       "label": "Manage settings",
       "reach": "instance",
       "defaults": {
@@ -200,48 +200,48 @@
     }
   ],
   "actions": {
-    "overview.read": "ext.hosting.view_overview",
-    "overview.skip": "ext.hosting.manage_settings",
-    "customers.list": "ext.hosting.view_customers",
-    "customers.read": "ext.hosting.view_customers",
-    "customers.send_link": "ext.hosting.manage_customers",
-    "customers.link_user": "ext.hosting.manage_customers",
-    "customers.lifecycle": "ext.hosting.manage_customers",
-    "customers.export": "ext.hosting.manage_customers",
-    "services.list": "ext.hosting.view_services",
-    "services.read": "ext.hosting.view_services",
-    "services.lifecycle": "ext.hosting.manage_services",
-    "services.retry": "ext.hosting.manage_services",
-    "services.move": "ext.hosting.manage_services",
-    "products.list": "ext.hosting.manage_products",
-    "products.templates": "ext.hosting.manage_products",
-    "products.save": "ext.hosting.manage_products",
-    "products.activate": "ext.hosting.manage_products",
-    "servers.list": "ext.hosting.view_servers",
-    "servers.accept": "ext.hosting.manage_servers",
-    "ips.list": "ext.hosting.manage_ip_pool",
-    "ips.services": "ext.hosting.manage_ip_pool",
-    "ips.set_kind": "ext.hosting.manage_ip_pool",
-    "ips.set_subnet": "ext.hosting.manage_ip_pool",
-    "ips.remove_subnet": "ext.hosting.manage_ip_pool",
-    "ips.leave_out": "ext.hosting.manage_ip_pool",
-    "ips.assign": "ext.hosting.manage_ip_pool",
-    "ips.release": "ext.hosting.manage_ip_pool",
-    "ips.history": "ext.hosting.manage_ip_pool",
-    "abuse.search": "ext.hosting.search_abuse",
-    "integrations.list": "ext.hosting.manage_integrations",
-    "integrations.save": "ext.hosting.manage_integrations",
-    "integrations.new_key": "ext.hosting.manage_integrations",
-    "integrations.new_secret": "ext.hosting.manage_integrations",
-    "integrations.disable": "ext.hosting.manage_integrations",
-    "integrations.test": "ext.hosting.manage_integrations",
-    "integrations.requests": "ext.hosting.manage_integrations",
-    "email.read": "ext.hosting.manage_email",
-    "email.save": "ext.hosting.manage_email",
-    "email.test": "ext.hosting.manage_email",
-    "settings.read": "ext.hosting.manage_settings",
-    "settings.save": "ext.hosting.manage_settings",
-    "settings.staff_actions": "ext.hosting.manage_settings"
+    "overview.read": "ext.origin.view_overview",
+    "overview.skip": "ext.origin.manage_settings",
+    "customers.list": "ext.origin.view_customers",
+    "customers.read": "ext.origin.view_customers",
+    "customers.send_link": "ext.origin.manage_customers",
+    "customers.link_user": "ext.origin.manage_customers",
+    "customers.lifecycle": "ext.origin.manage_customers",
+    "customers.export": "ext.origin.manage_customers",
+    "services.list": "ext.origin.view_services",
+    "services.read": "ext.origin.view_services",
+    "services.lifecycle": "ext.origin.manage_services",
+    "services.retry": "ext.origin.manage_services",
+    "services.move": "ext.origin.manage_services",
+    "products.list": "ext.origin.manage_products",
+    "products.templates": "ext.origin.manage_products",
+    "products.save": "ext.origin.manage_products",
+    "products.activate": "ext.origin.manage_products",
+    "servers.list": "ext.origin.view_servers",
+    "servers.accept": "ext.origin.manage_servers",
+    "ips.list": "ext.origin.manage_ip_pool",
+    "ips.services": "ext.origin.manage_ip_pool",
+    "ips.set_kind": "ext.origin.manage_ip_pool",
+    "ips.set_subnet": "ext.origin.manage_ip_pool",
+    "ips.remove_subnet": "ext.origin.manage_ip_pool",
+    "ips.leave_out": "ext.origin.manage_ip_pool",
+    "ips.assign": "ext.origin.manage_ip_pool",
+    "ips.release": "ext.origin.manage_ip_pool",
+    "ips.history": "ext.origin.manage_ip_pool",
+    "abuse.search": "ext.origin.search_abuse",
+    "integrations.list": "ext.origin.manage_integrations",
+    "integrations.save": "ext.origin.manage_integrations",
+    "integrations.new_key": "ext.origin.manage_integrations",
+    "integrations.new_secret": "ext.origin.manage_integrations",
+    "integrations.disable": "ext.origin.manage_integrations",
+    "integrations.test": "ext.origin.manage_integrations",
+    "integrations.requests": "ext.origin.manage_integrations",
+    "email.read": "ext.origin.manage_email",
+    "email.save": "ext.origin.manage_email",
+    "email.test": "ext.origin.manage_email",
+    "settings.read": "ext.origin.manage_settings",
+    "settings.save": "ext.origin.manage_settings",
+    "settings.staff_actions": "ext.origin.manage_settings"
   },
   "schedules": [
     {

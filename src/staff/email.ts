@@ -27,7 +27,7 @@ const wrong = (field: string, message: string) =>
 const isLocale = (l: unknown): l is Locale => LOCALES.includes(l as Locale);
 
 const read: Fn<Record<string, never>, EmailSettings> = async () => {
-  const { emailSet } = await call("hosting.settings.write", { op: "read" });
+  const { emailSet } = await call("origin.settings.write", { op: "read" });
   return ok({
     texts: (await readKv("email.texts")) ?? {},
     defaults: defaultTexts(),
@@ -97,7 +97,7 @@ const test: Fn<{ to: string; locale: Locale; mail: Mail }, null> = async (
   if (!isLocale(locale)) return wrong("locale", "There is no such language.");
   const good = checked(mail);
   if (!good.ok) return good;
-  const { panelUrl } = await call("hosting.settings.write", { op: "read" });
+  const { panelUrl } = await call("origin.settings.write", { op: "read" });
   const sample: Record<string, string> = {
     name: who?.name ?? "",
     service: "n8n",

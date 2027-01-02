@@ -12,8 +12,8 @@ import {
   aProduct,
   aService,
   anIp,
-  hosting,
-  type HostingHost,
+  originHost,
+  type OriginHost,
 } from "./host";
 import { refused, seed, staffActions, twoCustomers, value } from "./sold";
 
@@ -21,35 +21,35 @@ const FREE = "203.0.113.11";
 const FREE_2 = "203.0.113.12";
 const SHARED = "203.0.113.10";
 
-const list = async (host: HostingHost, serverId?: string) =>
+const list = async (host: OriginHost, serverId?: string) =>
   value(await host.call<Result<IpList>>("ips.list", { serverId }));
 const assign = (
-  host: HostingHost,
+  host: OriginHost,
   serviceId: string,
   address = FREE,
   serverId = "srv_1",
 ) => host.call<Result<null>>("ips.assign", { serverId, address, serviceId });
-const release = (host: HostingHost, serviceId: string, address = FREE) =>
+const release = (host: OriginHost, serviceId: string, address = FREE) =>
   host.call<Result<null>>("ips.release", { serviceId, address });
-const setKind = (host: HostingHost, address: string, kind: string | null) =>
+const setKind = (host: OriginHost, address: string, kind: string | null) =>
   host.call<Result<null>>("ips.set_kind", {
     serverId: "srv_1",
     address,
     kind,
   });
-const ipsOf = (host: HostingHost, service_id: string) =>
+const ipsOf = (host: OriginHost, service_id: string) =>
   host.inside(async () =>
     ((await all("service_ips", { service_id })) as ServiceIpRow[])
       .map((r) => [r.address, r.kind, r.main])
       .sort(),
   );
-const held = (host: HostingHost) =>
+const held = (host: OriginHost) =>
   host.deplo.assignments
     .filter((a) => !a.releasedAt)
     .map((a) => [a.address, a.teamId, a.appId]);
 
 test("the main IP of a service is not released, a free one is assigned once", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   value(await assign(host, "svc_2"));
   assert.deepEqual(held(host), [[FREE, "team_2", null]]);
@@ -66,7 +66,7 @@ test("the main IP of a service is not released, a free one is assigned once", as
 });
 
 test("an address given or taken by staff: the billing hears once, with the new ones", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await host.inside(() =>
     update(
@@ -108,7 +108,7 @@ test("an address given or taken by staff: the billing hears once, with the new o
 });
 
 test("two clicks at once on the last free address: one gets it", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const both = await Promise.all([
     assign(host, "svc_1"),
@@ -119,7 +119,7 @@ test("two clicks at once on the last free address: one gets it", async () => {
 });
 
 test("with another address in its place the main one can go, and that one becomes the main", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   value(await assign(host, "svc_2"));
   value(await assign(host, "svc_2", FREE_2));
@@ -133,7 +133,7 @@ test("with another address in its place the main one can go, and that one become
 });
 
 test("a single app on the shared address gets one of its own, and goes back when it is released", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, { service_ips: [anIp()] });
   value(await assign(host, "svc_1"));
@@ -145,7 +145,7 @@ test("a single app on the shared address gets one of its own, and goes back when
 });
 
 test("a lost answer is read back: the address is assigned, and released, once", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   host.loseAnswer("ip.assign");
   value(await assign(host, "svc_1"));
@@ -157,12 +157,12 @@ test("a lost answer is read back: the address is assigned, and released, once", 
 });
 
 /** The minute that the lease of a dead run lasts. */
-const aMinuteLater = (host: HostingHost, id = "svc_1") =>
+const aMinuteLater = (host: OriginHost, id = "svc_1") =>
   host.inside(() =>
     update("services", { id }, { lease_until: "1970-01-01T00:00:00.000Z" }),
   );
 /** The only change of an address the page offers after a reload, done. */
-async function pressed(host: HostingHost, address: string, want: string) {
+async function pressed(host: OriginHost, address: string, want: string) {
   const a = (await list(host)).addresses.find((x) => x.address === address)!;
   const [offer] = offers(a);
   if (offer === "finish")
@@ -181,7 +181,7 @@ async function pressed(host: HostingHost, address: string, want: string) {
 test("a gift that dies at any call is ended by what the page offers", async () => {
   const seen = new Set<string | undefined>();
   for (let n = 1; n <= 20; n++) {
-    const host = hosting();
+    const host = originHost();
     await twoCustomers(host);
     await seed(host, { service_ips: [anIp()] });
     host.dieAfter(n);
@@ -206,7 +206,7 @@ test("a gift that dies at any call is ended by what the page offers", async () =
 test("a taking back that dies at any call is ended by what the page offers", async () => {
   const seen = new Set<string | undefined>();
   for (let n = 1; n <= 20; n++) {
-    const host = hosting();
+    const host = originHost();
     await twoCustomers(host);
     value(await assign(host, "svc_1"));
     host.dieAfter(n);
@@ -350,7 +350,7 @@ test("a new order that gets an address takes it off whoever was left with its ro
 });
 
 test("the team's address stays with the App it was sold to, whatever row was left", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, {
     services: [aService({ id: "svc_9", order_id: "9", app_id: "app_9" })],
@@ -384,7 +384,7 @@ test("the team's address stays with the App it was sold to, whatever row was lef
 });
 
 test("a server that does not answer leaves nothing written", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, { service_ips: [anIp()] });
   host.deplo.servers[0].online = false;
@@ -403,7 +403,7 @@ test("a server that does not answer leaves nothing written", async () => {
 });
 
 test("an address goes only to a service that runs on its server", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   assert.deepEqual(refused(await assign(host, "gone")), ["service_not_found"]);
   assert.deepEqual(refused(await assign(host, "svc_1", "192.0.2.1")), [
@@ -435,7 +435,7 @@ test("an address goes only to a service that runs on its server", async () => {
 });
 
 test("a service another run is working on is left alone", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await host.inside(() => claim("services", { id: "svc_1" }));
   assert.deepEqual(refused(await assign(host, "svc_1")), ["unavailable"]);
@@ -443,7 +443,7 @@ test("a service another run is working on is left alone", async () => {
 });
 
 test("an address in use does not leave the pool, and a free one does", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, { service_ips: [anIp()] });
   assert.deepEqual(refused(await setKind(host, SHARED, null)), [
@@ -461,7 +461,7 @@ test("an address in use does not leave the pool, and a free one does", async () 
 });
 
 test("the server's usual address is never one customer's own", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   assert.deepEqual(refused(await setKind(host, SHARED, "dedicated")), [
     "address_is_usual",
@@ -489,7 +489,7 @@ test("the server's usual address is never one customer's own", async () => {
 });
 
 test("the list names the customer who has each address, and nothing more of theirs", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, {
     service_ips: [anIp()],
@@ -516,7 +516,7 @@ test("the list names the customer who has each address, and nothing more of thei
 });
 
 test("the list of a Deplo with no server is empty", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.servers = [];
   assert.deepEqual(await list(host), {
     servers: [],
@@ -527,7 +527,7 @@ test("the list of a Deplo with no server is empty", async () => {
 });
 
 test("who can get an address is searched, 50 at a time", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, {
     services: [
@@ -561,7 +561,7 @@ test("who can get an address is searched, 50 at a time", async () => {
 });
 
 test("an address that is not on the server is not offered", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   host.deplo.pool[1].onServer = false;
   const [, gone, free] = (await list(host)).addresses;
@@ -569,7 +569,7 @@ test("an address that is not on the server is not offered", async () => {
 });
 
 test("before an address is taken back, the page says all that goes with it", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const loss = async (address: string) => {
     const { addresses } = await list(host);
@@ -599,7 +599,7 @@ test("before an address is taken back, the page says all that goes with it", asy
 });
 
 test("a history names each holder with its dates, and says when it was cut", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   value(await assign(host, "svc_1"));
   value(await release(host, "svc_1"));
@@ -644,7 +644,7 @@ test("a history names each holder with its dates, and says when it was cut", asy
 });
 
 test("each write and each read of a history leaves one staff action", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   value(await assign(host, "svc_1"));
   value(await release(host, "svc_1"));

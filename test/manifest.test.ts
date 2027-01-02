@@ -22,7 +22,7 @@ assert.ok(parsed.ok, parsed.ok ? "" : parsed.errors.join("\n"));
 const { manifest } = parsed;
 
 test("the manifest validates and every permission of a function is declared", () => {
-  assert.equal(manifest.profile, "hosting");
+  assert.equal(manifest.profile, "origin");
   const declared = manifest.user_permissions!.map((p) => p.name);
   assert.equal(declared.length, 13);
   assert.deepEqual(

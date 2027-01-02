@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Result } from "../src/shared/types";
 import type { ServerRow } from "../src/staff/servers";
-import { aService, hosting } from "./host";
+import { aService, originHost } from "./host";
 import { refused, seed, staffActions, value } from "./sold";
 
 test("what is sold counts the services that hold room, on their own server", async () => {
-  const host = hosting();
+  const host = originHost();
   const service = (n: number, change: Parameters<typeof aService>[0]) =>
     aService({ id: `svc_${n}`, order_id: String(n), ...change });
   await seed(host, {
@@ -31,7 +31,7 @@ test("what is sold counts the services that hold room, on their own server", asy
 });
 
 test("more services than one read answers are all counted", async () => {
-  const host = hosting();
+  const host = originHost();
   const n = 1005;
   await host.inside(async () => {
     const { call } = await import("../src/shared/host");
@@ -48,7 +48,7 @@ test("more services than one read answers are all counted", async () => {
 });
 
 test("room below zero and a size nobody knows are passed on as they are", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.servers[0].size = { cpuMillis: -500, memoryMb: -1024, diskGb: 0 };
   host.deplo.servers[1].size = null;
   const rows = value(await host.call<Result<ServerRow[]>>("servers.list"));
@@ -58,7 +58,7 @@ test("room below zero and a size nobody knows are passed on as they are", async 
 });
 
 test("accepting a server is written with who did it, and a refusal says why", async () => {
-  const host = hosting();
+  const host = originHost();
   const accept = (serverId: string, accepted = true) =>
     host.call<Result<null>>("servers.accept", { serverId, accepted });
   value(await accept("srv_1"));

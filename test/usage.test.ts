@@ -4,10 +4,10 @@ import { DeploError } from "@deplocloud/sdk/test";
 import { budget } from "../src/shared/host";
 import { diskUsedMb, usageOf } from "../src/usage";
 import { ask, connected, put, short } from "./api-helpers";
-import { aCustomer, aService, type HostingHost } from "./host";
+import { aCustomer, aService, type OriginHost } from "./host";
 
 const MB = 1024 ** 2;
-const usageCalls = (host: HostingHost) =>
+const usageCalls = (host: OriginHost) =>
   host.calls.filter((c) => c.action === "usage.read").map((c) => c.input);
 
 /** A Managed in team_m, and two Apps of one customer in team_1. */

@@ -15,7 +15,7 @@ import type {
   SaveIntegration,
 } from "../src/staff/integrations";
 import { callbackOf, siteOf } from "../src/pages/integrations";
-import { type HostingHost, hosting } from "./host";
+import { type OriginHost, originHost } from "./host";
 import { openPage } from "./page";
 import panel from "../panel.json" with { type: "json" };
 
@@ -41,16 +41,16 @@ const refused = async (answer: Promise<Result<unknown>>) => {
   assert.ok(!r.ok, "it was not refused");
   return [r.error.code, r.error.field];
 };
-const save = (host: HostingHost, change?: Partial<SaveIntegration>) =>
+const save = (host: OriginHost, change?: Partial<SaveIntegration>) =>
   host.call<Result<IntegrationView>>("integrations.save", form(change));
-const act = <T>(host: HostingHost, name: string, id: string) =>
+const act = <T>(host: OriginHost, name: string, id: string) =>
   host.call<Result<T>>(`integrations.${name}`, { id });
-const row = (host: HostingHost, id: string) =>
+const row = (host: OriginHost, id: string) =>
   host.inside(() => one("integrations", { id })) as Promise<IntegrationRow>;
-const origins = (host: HostingHost) => [...host.deplo.destinations.keys()];
+const origins = (host: OriginHost) => [...host.deplo.destinations.keys()];
 
 test("a key is answered once, stored as a hash, and absent from every other answer", async () => {
-  const host = hosting();
+  const host = originHost();
   const answers: unknown[] = [];
   const saved = await value(save(host));
   answers.push(saved);
@@ -89,7 +89,7 @@ test("a key is answered once, stored as a hash, and absent from every other answ
 });
 
 test("an integration that has no key yet says so", async () => {
-  const host = hosting();
+  const host = originHost();
   const saved = await value(save(host));
   assert.equal(saved.key_prefix, "");
   assert.equal((await row(host, saved.id)).key_hash, "");
@@ -97,7 +97,7 @@ test("an integration that has no key yet says so", async () => {
 });
 
 test("a new key stops the old one", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   const { key: old } = await value(act<{ key: string }>(host, "new_key", id));
   await host.inside(() =>
@@ -112,7 +112,7 @@ test("a new key stops the old one", async () => {
 });
 
 test("a new secret leaves the key as it is", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "new_key", id));
   const before = await row(host, id);
@@ -126,7 +126,7 @@ test("a new secret leaves the key as it is", async () => {
 });
 
 test("a callback origin is approved with the click and removed with its last integration", async () => {
-  const host = hosting();
+  const host = originHost();
   const a = await value(save(host));
   assert.deepEqual(origins(host), ["https://billing.example.com"]);
   const b = await value(
@@ -157,7 +157,7 @@ test("a callback origin is approved with the click and removed with its last int
 });
 
 test("a save that did not end leaves nothing approved that nobody uses", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   host.loseAnswer("destinations.approve");
   await refused(save(host, { id, callbackUrl: "https://lost.example.com/" }));
@@ -167,7 +167,7 @@ test("a save that did not end leaves nothing approved that nobody uses", async (
 });
 
 test("an origin that Deplo does not approve is refused on its field, and nothing is saved", async () => {
-  const host = hosting({
+  const host = originHost({
     "destinations.approve": ({ op }: { op: string }) => {
       if (op === "approve") throw new DeploError("BAD_INPUT", "private");
       return [];
@@ -180,7 +180,7 @@ test("an origin that Deplo does not approve is refused on its field, and nothing
 test("an address that cannot be approved says the true cause: the list is full, or its name is not found", async () => {
   let why: string = panel.address.unresolved;
   let others = 19;
-  const host = hosting({
+  const host = originHost({
     "destinations.approve": ({ op }: { op: string }) => {
       if (op === "approve")
         throw new DeploError("BAD_INPUT", why.replace("{label}", "https://x"));
@@ -207,15 +207,15 @@ test("an address that cannot be approved says the true cause: the list is full, 
 });
 
 const BILLING = "https://billing.example.com";
-const listed = async (host: HostingHost) =>
+const listed = async (host: OriginHost) =>
   (await value(host.call<Result<IntegrationList>>("integrations.list")))
     .integrations;
 /** What Deplo approved, and whether as private. */
-const approved = (host: HostingHost) =>
+const approved = (host: OriginHost) =>
   [...host.deplo.destinations.values()].map((d) => [d.origin, d.private]);
 
 test("a private address takes an instance admin, and the page says it is one", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.privateOrigins.add(BILLING);
   assert.deepEqual(await refused(save(host)), ["invalid_value", "callbackUrl"]);
   assert.deepEqual(await refused(save(host, { allowPrivate: true })), [
@@ -245,7 +245,7 @@ test("a private address takes an instance admin, and the page says it is one", a
 });
 
 test("a public address becomes private only for an instance admin, and public again for anyone", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   assert.equal((await listed(host))[0].private, false);
   assert.deepEqual(await refused(save(host, { id, allowPrivate: true })), [
@@ -267,7 +267,7 @@ test("a public address becomes private only for an instance admin, and public ag
 });
 
 test("a save approves its address with one call and takes nothing away", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.instanceAdmin = true;
   const { id } = await value(save(host));
   await value(save(host, { id, allowPrivate: true }));
@@ -280,7 +280,7 @@ test("a save approves its address with one call and takes nothing away", async (
 });
 
 test("the address for notices is a plain https one, kept in one form", async () => {
-  const host = hosting();
+  const host = originHost();
   for (const callbackUrl of [
     "http://billing.example.com/",
     "https://user:pass@billing.example.com/",
@@ -317,7 +317,7 @@ test("the address for notices is a plain https one, kept in one form", async () 
 });
 
 test("the accepted addresses are IPs, each once and in the form a request arrives with", async () => {
-  const host = hosting();
+  const host = originHost();
   const saved = await value(
     save(host, {
       allowedIps: [
@@ -358,7 +358,7 @@ test("the accepted addresses are IPs, each once and in the form a request arrive
 });
 
 test("name, kind, sender and requests a minute are checked", async () => {
-  const host = hosting();
+  const host = originHost();
   const first = await value(save(host, { name: "  Main  " }));
   assert.equal(first.name, "Main");
   const cases: [Partial<SaveIntegration>, string, string][] = [
@@ -391,7 +391,7 @@ test("name, kind, sender and requests a minute are checked", async () => {
 });
 
 test("a disabled integration keeps its data and refuses the rest", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "new_key", id));
   await value(act(host, "disable", id));
@@ -408,14 +408,14 @@ test("a disabled integration keeps its data and refuses the rest", async () => {
   await value(save(host));
 });
 
-const turnOn = (host: HostingHost, id: string, allowPrivate?: boolean) =>
+const turnOn = (host: OriginHost, id: string, allowPrivate?: boolean) =>
   host.call<Result<{ key: string }>>("integrations.new_key", {
     id,
     allowPrivate,
   });
 
 test("a new key turns an integration on again, and the old key stays dead", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   const { key: old } = await value(act<{ key: string }>(host, "new_key", id));
   await host.inside(() =>
@@ -446,7 +446,7 @@ test("a new key turns an integration on again, and the old key stays dead", asyn
 });
 
 test("an integration with no address for notices turns on too", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host, { type: "custom", callbackUrl: null }));
   await value(act(host, "disable", id));
   await value(turnOn(host, id));
@@ -455,7 +455,7 @@ test("an integration with no address for notices turns on too", async () => {
 });
 
 test("a name taken in the meantime keeps an integration off", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "disable", id));
   const other = await value(save(host, { name: "main BILLING" }));
@@ -467,7 +467,7 @@ test("a name taken in the meantime keeps an integration off", async () => {
 });
 
 test("an address that cannot be approved keeps an integration off", async () => {
-  const host = hosting();
+  const host = originHost();
   const { deplo } = host;
   deplo.privateOrigins.add(BILLING);
   deplo.instanceAdmin = true;
@@ -495,7 +495,7 @@ test("an address that cannot be approved keeps an integration off", async () => 
 });
 
 test("one that is off takes a new address without coming back on", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "disable", id));
   const off = await row(host, id);
@@ -512,7 +512,7 @@ test("one that is off takes a new address without coming back on", async () => {
 });
 
 test("the page turns one on at the address written there", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "disable", id));
   host.deplo.privateOrigins.add(BILLING);
@@ -529,7 +529,7 @@ test("the page turns one on at the address written there", async (t) => {
 });
 
 test("connecting goes a step at a time, shows the key once, and sees the first call by itself", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const page = await openPage(t, host, "integrations");
   await page.press("Connect a billing system");
   assert.equal(page.control("type").value, "whmcs");
@@ -559,7 +559,7 @@ test("connecting goes a step at a time, shows the key once, and sees the first c
 });
 
 test("a page offers to finish connecting until the billing calls, and a call is told in words", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "new_key", id));
   const page = await openPage(t, host, "integrations");
@@ -586,7 +586,7 @@ test("a page offers to finish connecting until the billing calls, and a call is 
 });
 
 test("red is only for the yes that turns a billing system off", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "new_key", id));
   const page = await openPage(t, host, "integrations");
@@ -601,7 +601,7 @@ test("red is only for the yes that turns a billing system off", async (t) => {
 });
 
 test("the settings thrown away stay in their own tab", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host));
   await value(act(host, "new_key", id));
   const page = await openPage(t, host, "integrations");
@@ -623,7 +623,7 @@ test("the settings thrown away stay in their own tab", async (t) => {
 });
 
 test("a new key of an integration that is on asks nothing of its address", async () => {
-  const host = hosting();
+  const host = originHost();
   await value(save(host));
   const [{ id }] = await listed(host);
   await value(act(host, "new_key", id));
@@ -631,7 +631,7 @@ test("a new key of an integration that is on asks nothing of its address", async
 });
 
 test("what does not exist is refused in words, and an id that is a condition is no id", async () => {
-  const host = hosting();
+  const host = originHost();
   await value(save(host, { name: "Another" }));
   for (const name of ["new_key", "new_secret", "test", "disable"])
     for (const id of ["int_none", undefined, { ne: "" }])
@@ -646,7 +646,7 @@ test("what does not exist is refused in words, and an id that is a condition is 
 });
 
 test("a test needs an address for notices", async () => {
-  const host = hosting();
+  const host = originHost();
   const { id } = await value(save(host, { type: "custom", callbackUrl: null }));
   assert.equal((await refused(act(host, "test", id)))[0], "callback_missing");
 });
@@ -678,7 +678,7 @@ test("the page makes the address of the module out of the one of WHMCS", () => {
 });
 
 test("the log of requests is of one integration, newest first, 50 a page", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     for (let i = 0; i < 60; i++)
       await insert("billing_requests", {
@@ -710,7 +710,7 @@ test("the log of requests is of one integration, newest first, 50 a page", async
 });
 
 test("each write leaves a staff action with who did it, and never a key", async () => {
-  const host = hosting();
+  const host = originHost();
   const who = { userId: "usr_9", name: "Anna" };
   const { id } = await value(
     host.call<Result<IntegrationView>>("integrations.save", form(), who),
@@ -743,7 +743,7 @@ test("each write leaves a staff action with who did it, and never a key", async 
 });
 
 test("a new key or secret leaves what is being written in the settings", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const saved = await value(save(host));
   await act(host, "new_key", saved.id);
   await host.inside(() =>

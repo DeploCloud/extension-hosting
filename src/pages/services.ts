@@ -608,7 +608,7 @@ export function render(ctx: Ctx) {
                 (d.may.customers
                   ? opener(customer.name, () =>
                       ui.open(
-                        `/extensions/hosting/customers?customer=${encodeURIComponent(customer.id)}`,
+                        `/extensions/origin/customers?customer=${encodeURIComponent(customer.id)}`,
                       ),
                     )
                   : customer.name),

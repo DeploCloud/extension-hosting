@@ -107,7 +107,7 @@ export async function render(ctx: Ctx, at?: StepName) {
   function shop(ctx: Ctx, { counts, problems, steps, can }: Overview) {
     const mayOpen = (page: string) => can.includes(NEEDS[page]);
     const services = (state: State) =>
-      ui.open(`/extensions/hosting/services?state=${state}`);
+      ui.open(`/extensions/origin/services?state=${state}`);
     const left = steps.filter((s) => !s.done && !s.skipped);
     root.replaceChildren(
       h(
@@ -353,7 +353,7 @@ function setup(ctx: Ctx, o: Overview, at?: StepName) {
     may
       ? words(t, step)
       : `${words(t, step)} ${t("ui.overview.only", {
-          permission: t(`permissions.ext.hosting.${NEEDS[path]}`),
+          permission: t(`permissions.ext.origin.${NEEDS[path]}`),
         })}`,
     can.includes("manage_settings") &&
       button(

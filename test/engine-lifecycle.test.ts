@@ -735,7 +735,7 @@ test("what staff do is logged once, with who did it, whatever happens to the run
   const anna = {
     userId: "usr_anna",
     name: "Anna",
-    permissions: ["ext.hosting.manage_services"],
+    permissions: ["ext.origin.manage_services"],
   };
   const ask = (lab: Lab, op: LifecycleOp = "suspend") =>
     lab.host.call(

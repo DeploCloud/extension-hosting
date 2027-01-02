@@ -7,19 +7,19 @@ import {
   aCustomer,
   aProduct,
   aService,
-  type HostingHost,
-  hosting,
+  type OriginHost,
+  originHost,
 } from "./host";
 import { openPage } from "./page";
 
-const read = async (host: HostingHost) => {
+const read = async (host: OriginHost) => {
   const r = await host.call<Result<Overview>>("overview.read");
   assert.ok(r.ok, r.ok ? "" : r.error.message);
   return r.value;
 };
-const problems = async (host: HostingHost) =>
+const problems = async (host: OriginHost) =>
   Object.fromEntries((await read(host)).problems.map((p) => [p.kind, p]));
-const step = async (host: HostingHost, name: string) =>
+const step = async (host: OriginHost, name: string) =>
   (await read(host)).steps.find((s) => s.step === name)!;
 const service = (n: number, state: State, change = {}) =>
   insert(
@@ -40,7 +40,7 @@ const daysAgo = (days: number) =>
   new Date(Date.now() - days * 24 * 3600_000).toISOString();
 
 test("an empty Deplo has every step in order, nothing to worry about and no sale", async () => {
-  const host = hosting();
+  const host = originHost();
   Object.assign(host.deplo.settings, {
     brandSet: false,
     appsZoneSet: false,
@@ -60,7 +60,7 @@ test("an empty Deplo has every step in order, nothing to worry about and no sale
 });
 
 test("each step of Start selling turns done only when it works, and back when it stops", async () => {
-  const host = hosting();
+  const host = originHost();
   const { deplo } = host;
   const flips = async (
     name: string,
@@ -131,7 +131,7 @@ test("each step of Start selling turns done only when it works, and back when it
 });
 
 test("a step is skipped and brought back; one that does not exist is refused", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.settings.brandSet = false;
   const skip = (name: unknown, skipped: unknown) =>
     host.call<Result<null>>("overview.skip", { step: name, skipped });
@@ -151,7 +151,7 @@ test("a step is skipped and brought back; one that does not exist is refused", a
 });
 
 test("services are counted by state, past one page too", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     for (let i = 0; i < 90; i++) await service(i, "active");
   });
@@ -177,7 +177,7 @@ test("services are counted by state, past one page too", async () => {
 });
 
 test("a server that is off, and one with less than a tenth left, are named", async () => {
-  const host = hosting();
+  const host = originHost();
   const { deplo } = host;
   deplo.servers[1].online = false;
   assert.deepEqual((await problems(host)).servers_offline, {
@@ -219,7 +219,7 @@ test("a server that is off, and one with less than a tenth left, are named", asy
 });
 
 test("notices the billing did not take show for a week", async () => {
-  const host = hosting();
+  const host = originHost();
   const callback = (id: string, state: "failed" | "queued", age: number) =>
     insert("callbacks", {
       id,
@@ -242,7 +242,7 @@ test("notices the billing did not take show for a week", async () => {
 });
 
 test("a customer whose service is ready and who never got the link is counted", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     const customer = (n: number, change = {}) =>
       insert(
@@ -263,7 +263,7 @@ test("a customer whose service is ready and who never got the link is counted", 
 });
 
 test("a service that went away without a closing date is said for a week", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     await service(1, "deleted", { deleted_at: daysAgo(1) });
     await service(2, "deleted", {
@@ -277,7 +277,7 @@ test("a service that went away without a closing date is said for a week", async
 });
 
 test("the Apps that left the customer's team are counted", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     await service(1, "active", { error_code: "app_in_another_team" });
     await service(2, "deleted", { error_code: "app_in_another_team" });
@@ -287,7 +287,7 @@ test("the Apps that left the customer's team are counted", async () => {
 });
 
 test("servers that do not answer leave the rest of the page standing", async () => {
-  const host = hosting({
+  const host = originHost({
     "servers.capacity": () => {
       throw new Error("down");
     },
@@ -299,18 +299,18 @@ test("servers that do not answer leave the rest of the page standing", async () 
 });
 
 test("the page knows what the person may do", async () => {
-  const host = hosting();
+  const host = originHost();
   const r = await host.call<Result<Overview>>(
     "overview.read",
     {},
-    { permissions: ["ext.hosting.view_overview"] },
+    { permissions: ["ext.origin.view_overview"] },
   );
   assert.ok(r.ok);
   assert.deepEqual(r.value.can, ["view_overview"]);
 });
 
 test("with many servers the reads of a run stay few", async () => {
-  const host = hosting();
+  const host = originHost();
   host.deplo.pool = [];
   host.deplo.servers = Array.from({ length: 150 }, (_, i) => ({
     ...host.deplo.servers[0],
@@ -323,7 +323,7 @@ test("with many servers the reads of a run stay few", async () => {
 });
 
 test("a full storage is said, and the overview still opens", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(() => service(1, "active"));
   assert.equal((await problems(host)).storage_full, undefined);
   host.full = true;
@@ -337,19 +337,19 @@ test("a full storage is said, and the overview still opens", async () => {
 });
 
 test("a problem opens the services it counts, not all of them", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(() => service(1, "failed"));
   const page = await openPage(t, host, "overview", {
     who: {
-      permissions: ["ext.hosting.view_overview", "ext.hosting.view_services"],
+      permissions: ["ext.origin.view_overview", "ext.origin.view_services"],
     },
   });
   await page.press("Open Services");
-  assert.deepEqual(page.went, ["/extensions/hosting/services?state=failed"]);
+  assert.deepEqual(page.went, ["/extensions/origin/services?state=failed"]);
 });
 
 test("preparing the first product never writes over one a colleague made meanwhile", async (t) => {
-  const host = hosting();
+  const host = originHost();
   const page = await openPage(t, host, "overview");
   await host.inside(() =>
     insert("products", aProduct({ name: "Ours", disk_gb: 80 })),

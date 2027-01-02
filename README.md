@@ -3,11 +3,11 @@
 Sells ready Apps and resource packages to your customers, driven by your billing system. For hosting
 providers who run one [Deplo](https://deplo.build) for all their customers.
 
-**You don't install it by hand.** A Deplo installed for hosting downloads it from the releases of this
+**You don't install it by hand.** A Deplo installed with Origin downloads it from the releases of this
 repository, checks its signature and updates it at night. Every other Deplo runs without it, and refuses it.
 
-- [Sell apps to your customers](https://deplo.build/docs/hosting-providers/sell-apps)
-- [Billing API](https://deplo.build/docs/api-reference/billing-api)
+- [Sell apps with Origin](https://deplo.build/docs/origin)
+- [Billing API](https://deplo.build/docs/origin/billing-api)
 
 ## Work on it
 
@@ -33,7 +33,7 @@ It is built with [`@deplocloud/sdk`](https://github.com/DeploCloud/sdk).
 
 1. Give `manifest.json` and `package.json` the same higher version, and push it to `main`.
 2. Push the tag `v<version>`. The workflow signs the package with DeploCloud's key and publishes
-   `origin.depx`. Every hosting Deplo takes it the next night; an admin can take it at once with
+   `origin.depx`. Every Deplo with Origin takes it the next night; an admin can take it at once with
    **Check for updates** on the extension's page.
 
 A tag like `v1.2.0-rc.1` is a pre-release, only for a Deplo that takes pre-releases.

@@ -123,7 +123,7 @@ type Handlers = {
   [A in keyof InstanceOutputs]?: (input: Input<A>) => InstanceOutputs[A];
 };
 
-/** A small Deplo in memory: what the hosting actions read and change, by the core's own rules. */
+/** A small Deplo in memory: what its actions read and change, by the core's own rules. */
 export class Deplo {
   readonly users = new Map<string, FakeUser>();
   readonly teams = new Map<string, FakeTeam>();
@@ -808,8 +808,8 @@ export class Deplo {
           ...a,
           teamName: this.teams.get(a.teamId)?.name ?? "",
           appName: a.appId ? (this.apps.get(a.appId)?.name ?? null) : null,
-          assignedBy: "hosting",
-          releasedBy: a.releasedAt ? "hosting" : null,
+          assignedBy: "origin",
+          releasedBy: a.releasedAt ? "origin" : null,
         }))
         .reverse(),
     "instance.teams.read": ({ teamId, limit = 50, offset = 0 }) =>
@@ -888,7 +888,7 @@ export class Deplo {
       if (i.op === "remove") this.destinations.delete(i.origin);
       return [...this.destinations.values()];
     },
-    "hosting.settings.write": ({ op, ...set }) =>
+    "origin.settings.write": ({ op, ...set }) =>
       op === "read"
         ? { ...this.settings, notApplied: [] }
         : {

@@ -1,6 +1,6 @@
 name: Release
 
-# `v<version of manifest.json>`: every hosting Deplo downloads the `origin.depx` published here, and takes it only signed.
+# `v<version of manifest.json>`: every Deplo with Origin downloads the `origin.depx` published here, and takes it only signed.
 on:
   push:
     tags: ["v*"]

@@ -12,8 +12,8 @@ import type { AbuseFound } from "../src/staff/abuse";
 import {
   aCustomer,
   aService,
-  hosting,
-  type HostingHost,
+  originHost,
+  type OriginHost,
   json,
   utc,
 } from "./host";
@@ -25,7 +25,7 @@ const at = (time: string, day = "25") => `2026-12-${day}T${time}.000Z`;
 const AT = at("10:30:00");
 const BEFORE = at("09:00:00", "20");
 
-const search = (host: HostingHost, change: object = {}) =>
+const search = (host: OriginHost, change: object = {}) =>
   host.call<Result<AbuseFound>>("abuse.search", {
     ip: IP,
     at: AT,
@@ -87,7 +87,7 @@ const held = (
   until: string | null = null,
   rows: AbuseRow[] = [],
 ) => match(teamId, null, rows, { address: "own", since, until });
-const answer = (host: HostingHost, change: Partial<AbuseResult>) =>
+const answer = (host: OriginHost, change: Partial<AbuseResult>) =>
   Object.assign(host.deplo.abuse, change);
 const told = (f: AbuseFound) =>
   f.found.map((l) => [l.customer?.name ?? null, l.doubt, l.rows.length]);
@@ -108,7 +108,7 @@ const said = (f: AbuseFound) =>
   [answerOf(t, f, (iso) => iso), proofOf(t, f)].join("\n");
 
 test("our customer is named, a team that is not ours is said by its name, and nobody else", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: [
@@ -133,7 +133,7 @@ test("our customer is named, a team that is not ours is said by its name, and no
 });
 
 test("a line older than the service, or than the customer, names nobody", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const old = conn({ at: BEFORE });
   answer(host, {
@@ -158,7 +158,7 @@ test("a line older than the service, or than the customer, names nobody", async 
 });
 
 test("today's owner is never named: every visit is one", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: [
@@ -172,7 +172,7 @@ test("today's owner is never named: every visit is one", async () => {
 });
 
 test("the server's usual address given to one customer: another one's lines blame neither", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: [
@@ -195,7 +195,7 @@ test("the server's usual address given to one customer: another one's lines blam
 });
 
 test("a connection whose address the log does not say names nobody", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: [
@@ -210,7 +210,7 @@ test("a connection whose address the log does not say names nobody", async () =>
 });
 
 test("a search cut before the time asked names nobody", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const early = conn({ at: at("10:29:58") });
   answer(host, {
@@ -236,7 +236,7 @@ test("a search cut before the time asked names nobody", async () => {
 });
 
 test("who had the address says from when to when, and whether at that very time", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: [
@@ -262,7 +262,7 @@ test("who had the address says from when to when, and whether at that very time"
 });
 
 test("an App that changed team: whose it was then is named, and where it is today is said", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: [
@@ -280,7 +280,7 @@ test("an App that changed team: whose it was then is named, and where it is toda
 });
 
 test("a customer whose team is gone is still found, with the service that was deleted", async () => {
-  const host = hosting();
+  const host = originHost();
   await seed(host, {
     customers: [aCustomer({ team_id: null, user_id: null })],
     services: [aService({ state: "deleted" })],
@@ -296,7 +296,7 @@ test("a customer whose team is gone is still found, with the service that was de
 });
 
 test("two billings with the same customer number are never mixed up", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, {
     customers: [
@@ -324,7 +324,7 @@ test("two billings with the same customer number are never mixed up", async () =
 });
 
 test("an address no server has in its list was not searched, and it says so", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, { searched: 0 });
   const f = value(await search(host));
@@ -335,7 +335,7 @@ test("an address no server has in its list was not searched, and it says so", as
 });
 
 test("all that is missing is said, by its server and its reason", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const server = (n: number) => ({
     serverId: `srv_${n}`,
@@ -361,7 +361,7 @@ test("all that is missing is said, by its server and its reason", async () => {
 });
 
 test("the history of an address is kept for 24 months: before that nobody can be excluded", async () => {
-  const host = hosting();
+  const host = originHost();
   assert.equal(value(await search(host)).holdersKnown, true);
   const f = value(await search(host, { at: "2020-12-20T10:00:00.000Z" }));
   assert.equal(f.holdersKnown, false);
@@ -370,7 +370,7 @@ test("the history of an address is kept for 24 months: before that nobody can be
 });
 
 test("a long method, a long domain and letters to escape never make the answer too big", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   for (const long of [
     { method: "X".repeat(2000) },
@@ -391,7 +391,7 @@ test("a long method, a long domain and letters to escape never make the answer t
 });
 
 test("300 customers on a shared address stay under the calls and the size of a run", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: Array.from({ length: 300 }, (_, i) =>
@@ -403,7 +403,7 @@ test("300 customers on a shared address stay under the calls and the size of a r
 });
 
 test("what does not hold is refused under its field, before any search", async () => {
-  const host = hosting();
+  const host = originHost();
   const cases: [object, string][] = [
     [{ ip: "" }, "ip"],
     [{ ip: "example.com" }, "ip"],
@@ -430,7 +430,7 @@ test("what does not hold is refused under its field, before any search", async (
 });
 
 test("Deplo refusing the domain is not said of the address", async () => {
-  const host = hosting();
+  const host = originHost();
   host.answers["abuse.search"] = () => {
     throw new DeploError("BAD_INPUT", "no");
   };
@@ -441,7 +441,7 @@ test("Deplo refusing the domain is not said of the address", async () => {
 });
 
 test("an address and a domain are read as people paste them", async () => {
-  const host = hosting();
+  const host = originHost();
   const sent = () =>
     host.calls.find((c) => c.action === "abuse.search")?.input as {
       ip: string;
@@ -466,7 +466,7 @@ test("an address and a domain are read as people paste them", async () => {
 });
 
 test("a search and a history each leave a staff action", async () => {
-  const host = hosting();
+  const host = originHost();
   value(await search(host, { port: 25, host: "shop.example.com" }));
   value(await host.call("ips.history", { address: IP }));
   assert.deepEqual(
@@ -486,7 +486,7 @@ test("a search and a history each leave a staff action", async () => {
 });
 
 test("a search that never ends is written all the same", async () => {
-  const host = hosting();
+  const host = originHost();
   // Panel, log, then the search itself.
   host.dieAfter(3);
   await assert.rejects(search(host).then(value));
@@ -494,7 +494,7 @@ test("a search that never ends is written all the same", async () => {
 });
 
 test("in the file each fact has its own line and its label, and nobody can forge one", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   await seed(host, {
     customers: [
@@ -575,7 +575,7 @@ test("lines that say the same are one with how many, and the file keeps them all
 });
 
 test("every doubt and every notice has its words in the six languages", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   answer(host, {
     matches: [

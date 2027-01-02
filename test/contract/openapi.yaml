@@ -95,7 +95,7 @@ info:
     **Do not call this API before you have answered the callback.** Deplo may be waiting for your
     answer before it handles other requests.
 servers:
-  - url: https://{panel}/api/extensions/hosting/hooks/billing/v1
+  - url: https://{panel}/api/extensions/origin/hooks/billing/v1
     variables:
       panel:
         { default: panel.example.com, description: Address of the Deplo panel }

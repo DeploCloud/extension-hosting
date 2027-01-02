@@ -6,14 +6,14 @@ import type {
   Result,
   ServiceRow,
 } from "../src/shared/types";
-import { aCustomer, aService, type HostingHost } from "./host";
+import { aCustomer, aService, type OriginHost } from "./host";
 
 export const good = <T>(r: Result<T>): T => {
   assert.ok(r.ok, r.ok ? "" : r.error.code);
   return r.value;
 };
 export const codeOf = (r: Result<unknown>) => (r.ok ? "ok" : r.error.code);
-export const actions = (host: HostingHost) =>
+export const actions = (host: OriginHost) =>
   host.inside(() => all("staff_actions"));
 
 const nth = (i: number) =>
@@ -21,7 +21,7 @@ const nth = (i: number) =>
 
 /** Rows in the order given, each a minute newer; `SECRET` marks what nobody may read. */
 export async function seed(
-  host: HostingHost,
+  host: OriginHost,
   rows: {
     customers?: Partial<CustomerRow>[];
     services?: Partial<ServiceRow>[];
@@ -65,7 +65,7 @@ export async function seed(
 }
 
 /** The team and the App of a service, as the engine would have left them. */
-function inDeplo({ deplo }: HostingHost, s: ServiceRow) {
+function inDeplo({ deplo }: OriginHost, s: ServiceRow) {
   if (!s.team_id || s.state === "deleted" || s.state === "failed") return;
   const off = s.state === "suspended" || s.state === "closing";
   const lifecycle = {

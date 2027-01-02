@@ -6,7 +6,7 @@ import type {
   StaffActionRow,
 } from "../src/shared/types";
 import type { FakeApp, FakeTeam } from "./deplo";
-import { aCustomer, aService, type HostingHost } from "./host";
+import { aCustomer, aService, type OriginHost } from "./host";
 
 const RUNNING = {
   suspendedAt: null,
@@ -16,7 +16,7 @@ const RUNNING = {
   pendingStops: [],
 };
 
-export function aTeam(host: HostingHost, id: string, name: string): FakeTeam {
+export function aTeam(host: OriginHost, id: string, name: string): FakeTeam {
   const team: FakeTeam = {
     id,
     name,
@@ -32,7 +32,7 @@ export function aTeam(host: HostingHost, id: string, name: string): FakeTeam {
 }
 
 export function anApp(
-  host: HostingHost,
+  host: OriginHost,
   id: string,
   teamId: string,
   serverId = "srv_1",
@@ -57,14 +57,14 @@ export function anApp(
 }
 
 type Rows = { [T in Table]?: New<T>[] };
-export const seed = (host: HostingHost, rows: Rows) =>
+export const seed = (host: OriginHost, rows: Rows) =>
   host.inside(async () => {
     for (const [table, list] of Object.entries(rows))
       for (const row of list) await insert(table as Table, row as never);
   });
 
 /** Mario with an App on srv_1, and Anna with a package, as an order leaves them. */
-export async function twoCustomers(host: HostingHost) {
+export async function twoCustomers(host: OriginHost) {
   aTeam(host, "team_1", "Mario Rossi apps");
   anApp(host, "app_1", "team_1");
   aTeam(host, "team_2", "Anna Verdi");
@@ -110,7 +110,7 @@ export async function twoCustomers(host: HostingHost) {
 }
 
 /** What Deplo itself has of a service in this state. */
-export function inDeplo(host: HostingHost, s: ServiceRow, ownerUserId: string) {
+export function inDeplo(host: OriginHost, s: ServiceRow, ownerUserId: string) {
   if (!s.team_id || s.state === "deleted" || s.state === "failed") return;
   const { teams } = host.deplo;
   const team =
@@ -135,7 +135,7 @@ export const refused = (r: Result<unknown>): [Refusal["code"], string?] => {
   return r.error.field ? [r.error.code, r.error.field] : [r.error.code];
 };
 
-export const staffActions = (host: HostingHost) =>
+export const staffActions = (host: OriginHost) =>
   host.inside(async () => {
     const { all } = await import("../src/shared/store");
     return (await all("staff_actions")) as StaffActionRow[];

@@ -21,7 +21,7 @@ import {
   anIp,
   aProduct,
   aService,
-  type HostingHost,
+  type OriginHost,
   utc,
 } from "./host";
 import { aTeam, inDeplo } from "./sold";
@@ -48,11 +48,11 @@ async function sold(change: Partial<ServiceRow> = {}, answers = {}) {
   await soldTo(host, user.userId, aService(change));
   return { host, user };
 }
-async function soldTo(host: HostingHost, userId: string, service: ServiceRow) {
+async function soldTo(host: OriginHost, userId: string, service: ServiceRow) {
   inDeplo(host, service, userId);
   await put(host, "services", service);
 }
-const calls = (host: HostingHost, action: string) =>
+const calls = (host: OriginHost, action: string) =>
   host.calls.filter((c) => c.action === action);
 
 test("every operation of openapi.yaml has a route, and no route is outside it", () => {
@@ -479,7 +479,7 @@ test("the login link opens the App of a single app and the team of a Managed", a
 });
 
 test("no login link: each reason is its own, and none asks to try again", async () => {
-  const link = async (host: HostingHost) => {
+  const link = async (host: OriginHost) => {
     const got = await ask(host, "POST", "/services/1042/login-link");
     return [short(got), got.json.error.owner, got.json.error.message];
   };
@@ -654,7 +654,7 @@ test("a new name whose run dies at any call: repeated, each team has it once", a
     );
     return host;
   };
-  const rename = (host: HostingHost) =>
+  const rename = (host: OriginHost) =>
     ask(host, "PATCH", "/customers/55", { name: "Mario Rossi" });
   const clean = await start();
   await rename(clean);

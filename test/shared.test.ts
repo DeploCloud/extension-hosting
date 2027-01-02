@@ -27,12 +27,19 @@ import type { ProductRow, ServiceRow, State } from "../src/shared/types";
 import { DeploError } from "@deplocloud/sdk/test";
 import { connected, KEY_A } from "./api-helpers";
 import { problems } from "./contract";
-import { aCustomer, anIp, aProduct, aService, billing, hosting } from "./host";
+import {
+  aCustomer,
+  anIp,
+  aProduct,
+  aService,
+  billing,
+  originHost,
+} from "./host";
 
 const KEY = { integration_id: "int_1", order_id: "1042" };
 
 test("a full storage is not a key that is taken: what could not be written says so", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     const rows = {
       products: aProduct(),
@@ -58,7 +65,7 @@ test("a full storage is not a key that is taken: what could not be written says 
 });
 
 test("claim: of two callers one gets the token, and an expired lease is taken over", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     await insert("services", aService());
     const got = await Promise.all([
@@ -79,7 +86,7 @@ test("claim: of two callers one gets the token, and an expired lease is taken ov
 });
 
 test("release with a token that is no longer ours writes nothing", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     await insert("services", aService());
     const token = await claim("services", KEY);
@@ -105,7 +112,7 @@ test("release with a token that is no longer ours writes nothing", async () => {
 });
 
 test("a row that exists is not written twice, and another fault is thrown", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     assert.equal(await insert("customers", aCustomer()), true);
     assert.equal(
@@ -125,7 +132,7 @@ test("a row that exists is not written twice, and another fault is thrown", asyn
 });
 
 test("settings fall back to their defaults one by one", async () => {
-  await hosting().inside(async () => {
+  await originHost().inside(async () => {
     assert.deepEqual(await settings(), {
       maxWaitMinutes: 10,
       requestLogMonths: 12,
@@ -138,7 +145,7 @@ test("settings fall back to their defaults one by one", async () => {
 });
 
 test("queueCallback twice with the same cause leaves one row", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     const service = aService();
     await insert("customers", aCustomer());
@@ -256,7 +263,7 @@ const inState: Record<State, Partial<ServiceRow>> = {
 };
 
 test("toApiService matches schemas.yaml in every state", async () => {
-  await hosting().inside(async () => {
+  await originHost().inside(async () => {
     for (const [state, change] of Object.entries(inState)) {
       const s = aService({ state: state as State, ...change });
       const api = toApiService(s, aCustomer(), [
@@ -270,7 +277,7 @@ test("toApiService matches schemas.yaml in every state", async () => {
       assert.equal(api.team, state === "deleted" ? null : "Mario Rossi apps");
       assert.equal(
         api.staff_url,
-        "https://panel.example.com/extensions/hosting/customers?customer=cus_1",
+        "https://panel.example.com/extensions/origin/customers?customer=cus_1",
       );
     }
     const managed = toApiService(
@@ -291,7 +298,7 @@ test("toApiService matches schemas.yaml in every state", async () => {
 });
 
 test("staff_url follows the panel's address", async () => {
-  const host = hosting();
+  const host = originHost();
   const url = () => toApiService(aService(), aCustomer(), []).staff_url;
   host.deplo.settings.panelUrl = "https://deploy.example.org:8443";
   await host.inside(async () => {
@@ -310,7 +317,7 @@ test("a handler that throws becomes a value, and the text has no secret", async 
   });
   try {
     const host = await connected();
-    host.answers["hosting.settings.write"] = () => {
+    host.answers["origin.settings.write"] = () => {
       throw new DeploError("UNAVAILABLE", `no ${secret}`);
     };
     const fn = await host.call<{ ok: boolean; error: { code: string } }>(
@@ -336,7 +343,7 @@ test("a handler that throws becomes a value, and the text has no secret", async 
 
 test("over the calls of a minute the billing is told when to come back", async () => {
   const host = await connected();
-  host.answers["hosting.settings.write"] = () => {
+  host.answers["origin.settings.write"] = () => {
     throw new DeploError("RATE_LIMITED", "too many calls");
   };
   const { status, headers, json } = await billing(
@@ -352,7 +359,7 @@ test("over the calls of a minute the billing is told when to come back", async (
 });
 
 test("the staff log takes who clicked, or nobody, and a failed write is swallowed", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     await logStaff(undefined, "services.lifecycle", "svc_1", "suspend");
     await logStaff(
@@ -377,7 +384,7 @@ test("the staff log takes who clicked, or nobody, and a failed write is swallowe
 });
 
 test("requests with the same id are counted in one row", async () => {
-  await hosting().inside(async () => {
+  await originHost().inside(async () => {
     const read = { id: "hour-1", method: "GET", path: "/ping", status: 200 };
     for (let i = 0; i < 3; i++) await logRequest(read);
     await logRequest({ method: "POST", path: "/services", status: 202 });
@@ -409,13 +416,13 @@ test("budget counts down and never below zero", () => {
 });
 
 test("an update that finds nothing says so", async () => {
-  await hosting().inside(async () => {
+  await originHost().inside(async () => {
     assert.equal(await update("services", KEY, { state: "failed" }), 0);
   });
 });
 
 test("a filter with a missing value is refused, not dropped", async () => {
-  await hosting().inside(async () => {
+  await originHost().inside(async () => {
     const id = undefined;
     await assert.rejects(() => one("customers", { id }), /no value for id/);
     await assert.rejects(() => remove("customers", { id }), /no value for id/);

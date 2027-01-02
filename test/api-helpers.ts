@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { Answers } from "@deplocloud/sdk/test";
 import { all, insert, type New, type Table } from "../src/shared/store";
 import { openapi, problems } from "./contract";
-import { billing, type HostingHost, hosting } from "./host";
+import { billing, type OriginHost, originHost } from "./host";
 
 export const KEY_A = `dhk_0000000a_${"a".repeat(43)}`;
 export const KEY_B = `dhk_0000000b_${"b".repeat(43)}`;
@@ -26,15 +26,15 @@ export const anIntegration = (
 export async function connected(
   answers?: Answers,
   change?: Partial<New<"integrations">>,
-): Promise<HostingHost> {
-  const host = hosting(answers);
+): Promise<OriginHost> {
+  const host = originHost(answers);
   await put(host, "integrations", anIntegration("int_1", KEY_A, change));
   await put(host, "integrations", anIntegration("int_2", KEY_B));
   return host;
 }
 
 export const put = <T extends Table>(
-  host: HostingHost,
+  host: OriginHost,
   table: T,
   ...rows: New<T>[]
 ) =>
@@ -42,7 +42,7 @@ export const put = <T extends Table>(
     for (const row of rows) assert.ok(await insert(table, row));
   });
 
-export const rows = <T extends Table>(host: HostingHost, table: T) =>
+export const rows = <T extends Table>(host: OriginHost, table: T) =>
   host.inside(() => all(table));
 
 export const ORDER = {
@@ -84,7 +84,7 @@ interface Response {
 
 /** The answer of a billing request, once it is checked against openapi.yaml: status, schema and headers. */
 export async function ask(
-  host: HostingHost,
+  host: OriginHost,
   method: Method,
   path: string,
   body?: unknown,

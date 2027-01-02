@@ -3,16 +3,16 @@ import { test } from "node:test";
 import { addressesOf, canon } from "../src/shared/subnet";
 import type { Result } from "../src/shared/types";
 import type { IpList } from "../src/staff/ips";
-import { anIp, hosting, type HostingHost } from "./host";
+import { anIp, originHost, type OriginHost } from "./host";
 import { openPage } from "./page";
 import { refused, seed, twoCustomers, value } from "./sold";
 
 const CIDR = "192.0.2.8/29";
-const run = (host: HostingHost, fn: string, input: object) =>
+const run = (host: OriginHost, fn: string, input: object) =>
   host.call<Result<null>>(fn, { serverId: "srv_1", cidr: CIDR, ...input });
-const list = async (host: HostingHost) =>
+const list = async (host: OriginHost) =>
   value(await host.call<Result<IpList>>("ips.list", { serverId: "srv_1" }));
-const one = async (host: HostingHost) => (await list(host)).subnets[0];
+const one = async (host: OriginHost) => (await list(host)).subnets[0];
 
 test("a small IPv4 subnet is told address by address", () => {
   assert.equal(canon(" 192.0.2.13/29"), CIDR);
@@ -23,7 +23,7 @@ test("a small IPv4 subnet is told address by address", () => {
 });
 
 test("a subnet is added once, and one that overlaps is refused under its field", async () => {
-  const host = hosting();
+  const host = originHost();
   value(await run(host, "ips.set_subnet", { use: "dedicated" }));
   const s = await one(host);
   assert.deepEqual(
@@ -47,7 +47,7 @@ test("a subnet is added once, and one that overlaps is refused under its field",
 });
 
 test("an address of a subnet goes to a service before the server has it", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   value(await run(host, "ips.set_subnet", { use: "dedicated" }));
   value(
@@ -66,7 +66,7 @@ test("an address of a subnet goes to a service before the server has it", async 
 });
 
 test("a whole subnet goes to the team of a service, and is taken back", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   value(await run(host, "ips.set_subnet", { use: "team" }));
   assert.equal((await one(host)).team, null);
@@ -79,7 +79,7 @@ test("a whole subnet goes to the team of a service, and is taken back", async ()
 });
 
 test("a shared subnet services answer on keeps its use", async () => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   host.deplo.pool.push({
     serverId: "srv_1",
@@ -102,7 +102,7 @@ test("a shared subnet services answer on keeps its use", async () => {
 });
 
 test("the addresses never given are the ones written, of the subnet only", async () => {
-  const host = hosting();
+  const host = originHost();
   value(await run(host, "ips.set_subnet", { use: "dedicated" }));
   const out = (addresses: string[]) =>
     run(host, "ips.leave_out", { addresses });
@@ -116,7 +116,7 @@ test("the addresses never given are the ones written, of the subnet only", async
 });
 
 test("a subnet is added from the page, and an address of it is given", async (t) => {
-  const host = hosting();
+  const host = originHost();
   await twoCustomers(host);
   const page = await openPage(t, host, "ips");
   await page.press("Add subnet");

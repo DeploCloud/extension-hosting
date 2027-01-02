@@ -465,12 +465,12 @@ export function render(ctx: Ctx) {
           (service
             ? button(t("ui.abuse.open_service"), () =>
                 ui.open(
-                  `/extensions/hosting/services?service=${encodeURIComponent(service.id)}`,
+                  `/extensions/origin/services?service=${encodeURIComponent(service.id)}`,
                 ),
               )
             : button(t("ui.abuse.open_customer"), () =>
                 ui.open(
-                  `/extensions/hosting/customers?customer=${encodeURIComponent(customer!.id)}`,
+                  `/extensions/origin/customers?customer=${encodeURIComponent(customer!.id)}`,
                 ),
               )),
       ),

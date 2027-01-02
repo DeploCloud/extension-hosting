@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { attempt, call } from "../src/shared/host";
-import { type HostingHost, hosting } from "./host";
+import { type OriginHost, originHost } from "./host";
 
-const customer = async (host: HostingHost) => {
+const customer = async (host: OriginHost) => {
   const { userId } = await call("users.provision", {
     email: "mario@example.com",
     name: "Mario Rossi",
@@ -27,7 +27,7 @@ const customer = async (host: HostingHost) => {
 };
 
 test("a lost answer did its work once, and the next one arrives", async () => {
-  const host = hosting();
+  const host = originHost();
   host.loseAnswer("users.provision");
   await host.inside(async () => {
     const user = { email: "a@example.com", name: "A", locale: "en" as const };
@@ -38,7 +38,7 @@ test("a lost answer did its work once, and the next one arrives", async () => {
 });
 
 test("a run that dies did what it had started, and nothing after it", async () => {
-  const host = hosting();
+  const host = originHost();
   const reached: string[] = [];
   const add = async (email: string) => {
     await call("users.provision", { email, name: email, locale: "en" });
@@ -59,7 +59,7 @@ test("a run that dies did what it had started, and nothing after it", async () =
 });
 
 test("Deplo in memory: a sold quota takes room, and the last App takes team and user along", async () => {
-  const host = hosting();
+  const host = originHost();
   const { deplo } = host;
   await host.inside(async () => {
     const memory = async () =>
@@ -91,7 +91,7 @@ test("Deplo in memory: a sold quota takes room, and the last App takes team and 
 });
 
 test("Deplo in memory: an address has one holder, and an App with ports needs one", async () => {
-  const host = hosting();
+  const host = originHost();
   await host.inside(async () => {
     const { teamId } = await customer(host);
     const game = {

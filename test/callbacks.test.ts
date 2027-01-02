@@ -16,8 +16,8 @@ import {
   aCustomer,
   anIp,
   aService,
-  type HostingHost,
-  hosting,
+  type OriginHost,
+  originHost,
   utc,
 } from "./host";
 
@@ -75,7 +75,7 @@ async function world(
 ) {
   const sent: Sent[] = [];
   const it = { reply };
-  const host = hosting({
+  const host = originHost({
     "net.fetch": (i: Omit<Sent, "at">) => {
       const s = { ...i, at: Date.now() };
       sent.push(s);
@@ -107,17 +107,17 @@ const serviceOf = (i: string, change: Partial<ServiceRow> = {}) =>
     customer_id: `cus_${i}`,
     ...change,
   });
-const queue = (host: HostingHost, i = "int_1", cause = "a", link = LINK) =>
+const queue = (host: OriginHost, i = "int_1", cause = "a", link = LINK) =>
   host.inside(() =>
     queueCallback(serviceOf(i), "service.ready", cause, {
       activation_url: link,
     }),
   );
-const rows = (host: HostingHost, where = {}) =>
+const rows = (host: OriginHost, where = {}) =>
   host.inside(() => all("callbacks", where)) as Promise<CallbackRow[]>;
-const integration = (host: HostingHost, id = "int_1") =>
+const integration = (host: OriginHost, id = "int_1") =>
   host.inside(async () => (await one("integrations", { id }))!);
-const run = (host: HostingHost) => host.schedule("callbacks");
+const run = (host: OriginHost) => host.schedule("callbacks");
 const refused = (code: DeploError["code"]) => () => {
   throw new DeploError(code, "The request failed.");
 };
@@ -329,9 +329,9 @@ test("a panel slow to answer takes its time from the request, and the run still 
     throw new DeploError("TIMEOUT", "No answer.");
   });
   await queue(host);
-  const real = host.answers["hosting.settings.write"] as (i: object) => unknown;
+  const real = host.answers["origin.settings.write"] as (i: object) => unknown;
   let slow = 1_500;
-  host.answers["hosting.settings.write"] = (i: object) => {
+  host.answers["origin.settings.write"] = (i: object) => {
     mock.timers.tick(slow);
     return real(i);
   };

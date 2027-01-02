@@ -157,7 +157,7 @@
         "appName": "n8n",
         "billingClientRef": "55",
         "assignedAt": "2026-12-25T10:00:00.000Z",
-        "assignedBy": "hosting",
+        "assignedBy": "origin",
         "releasedAt": null,
         "releasedBy": null
       }
@@ -282,7 +282,7 @@
     },
     "email.send": null,
     "destinations.approve": [],
-    "hosting.settings.write": {
+    "origin.settings.write": {
       "graceDays": 7,
       "connectionLogDays": 30,
       "accessLogDays": 90,
