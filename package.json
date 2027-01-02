@@ -1,6 +1,6 @@
 {
   "name": "@deplocloud/extension-hosting",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Origin, the extension of Deplo for hosting providers: sells ready Apps and resource packages to your customers, driven by your billing system.",
   "license": "AGPL-3.0-only",
   "repository": {
