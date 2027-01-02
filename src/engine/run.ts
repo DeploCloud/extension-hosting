@@ -370,12 +370,12 @@ export const stoppedByClosure = async (team: InstanceTeam, s: ServiceRow) =>
 export const ADDRESS_MISSING = problem(
   "address_missing",
   "provider",
-  "The service does not have all the dedicated IP addresses it was sold. Assign one in Hosting > IP addresses.",
+  "The service does not have all the dedicated IP addresses it was sold. Assign one in Origin > IP addresses.",
 );
 export const ELSEWHERE = problem(
   "app_in_another_team",
   "provider",
-  "The app is in another team now. Move it back in Deplo, or close the service in Hosting > Services: the app stays where it is.",
+  "The app is in another team now. Move it back in Deplo, or close the service in Origin > Services: the app stays where it is.",
 );
 /** Why nothing of a single App may change here, when it is another customer's now. */
 export async function elsewhere(s: ServiceRow): Promise<Refusal | null> {

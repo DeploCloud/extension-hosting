@@ -44,7 +44,7 @@ function refusedIn({ state, order_id }: ServiceRow): {
       return refuse(
         "service_failed",
         "provider",
-        `The creation of order ${order_id} failed. Create it again, or retry it in Hosting > Services.`,
+        `The creation of order ${order_id} failed. Create it again, or retry it in Origin > Services.`,
       );
     case "closing":
     case "deleted":
@@ -135,7 +135,7 @@ async function loginLink(asked: Asked): Promise<Reply> {
     return refuse(
       "customer_not_found",
       "provider",
-      `The customer of order ${service.order_id} has no account in Deplo any more. Link one from the customer's page in Hosting > Customers.`,
+      `The customer of order ${service.order_id} has no account in Deplo any more. Link one from the customer's page in Origin > Customers.`,
     );
   if (user.staff) return staffAccount();
   try {

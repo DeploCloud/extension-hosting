@@ -204,7 +204,7 @@ export const emailInUse = () =>
   refuse(
     "email_in_use",
     "provider",
-    "The email belongs to a Deplo user who is not linked to this customer. Link them from the customer's page in Hosting > Customers.",
+    "The email belongs to a Deplo user who is not linked to this customer. Link them from the customer's page in Origin > Customers.",
   );
 
 export const staffAccount = () =>

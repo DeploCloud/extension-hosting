@@ -150,7 +150,7 @@ test("a service staff suspended: 409 with the reason, and only for unsuspend", a
     code: "suspended_by_staff",
     owner: "provider",
     message:
-      "Staff suspended order 1042 in Deplo. Only staff can reactivate it, in Hosting > Services.",
+      "Staff suspended order 1042 in Deplo. Only staff can reactivate it, in Origin > Services.",
   });
   assert.equal((await post("suspend")).json.state, "suspended");
   assert.equal((await post("terminate")).json.state, "closing");

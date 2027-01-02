@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@deplocloud/extension-hosting",
+      "name": "@deplocloud/extension-origin",
       "devDependencies": {
         "@deplocloud/sdk": "0.20.0",
         "@types/node": "^26.6.12",

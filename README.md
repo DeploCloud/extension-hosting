@@ -33,7 +33,7 @@ It is built with [`@deplocloud/sdk`](https://github.com/DeploCloud/sdk).
 
 1. Give `manifest.json` and `package.json` the same higher version, and push it to `main`.
 2. Push the tag `v<version>`. The workflow signs the package with DeploCloud's key and publishes
-   `hosting.depx`. Every hosting Deplo takes it the next night; an admin can take it at once with
+   `origin.depx`. Every hosting Deplo takes it the next night; an admin can take it at once with
    **Check for updates** on the extension's page.
 
 A tag like `v1.2.0-rc.1` is a pre-release, only for a Deplo that takes pre-releases.

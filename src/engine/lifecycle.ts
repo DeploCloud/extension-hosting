@@ -106,7 +106,7 @@ export const beingWorkedOn = () =>
   );
 
 const staffStopped = (order_id: string) =>
-  `Staff suspended order ${order_id} in Deplo. Only staff can reactivate it, in Hosting > Services.`;
+  `Staff suspended order ${order_id} in Deplo. Only staff can reactivate it, in Origin > Services.`;
 const suspendedByStaff = (order_id: string) =>
   refuse("suspended_by_staff", "provider", staffStopped(order_id));
 

@@ -1,11 +1,11 @@
 {
-  "name": "@deplocloud/extension-hosting",
-  "version": "0.2.6",
+  "name": "@deplocloud/extension-origin",
+  "version": "0.2.7",
   "description": "Origin, the extension of Deplo for hosting providers: sells ready Apps and resource packages to your customers, driven by your billing system.",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DeploCloud/extension-hosting.git"
+    "url": "git+https://github.com/DeploCloud/extension-origin.git"
   },
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "deplo-ext dev",
     "build": "deplo-ext build",
-    "package": "deplo-ext build && deplo-ext pack && mv hosting-*.depx hosting.depx",
+    "package": "deplo-ext build && deplo-ext pack && mv hosting-*.depx origin.depx",
     "test": "node --import tsx --test 'test/**/*.test.ts'",
     "typecheck": "tsc",
     "check:panel": "node scripts/check-panel.mjs",

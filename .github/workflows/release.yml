@@ -1,6 +1,6 @@
 name: Release
 
-# `v<version of manifest.json>`: every hosting Deplo downloads the `hosting.depx` published here, and takes it only signed.
+# `v<version of manifest.json>`: every hosting Deplo downloads the `origin.depx` published here, and takes it only signed.
 on:
   push:
     tags: ["v*"]
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
-          path: hosting.depx
+          path: origin.depx
           if-no-files-found: error
           retention-days: 1
 
@@ -66,15 +66,15 @@ jobs:
           key="$RUNNER_TEMP/key.pem"
           trap 'rm -f "$key"' EXIT
           (umask 077 && printf '%s\n' "$EXTENSION_SIGNING_KEY" > "$key")
-          node_modules/.bin/deplo-ext sign hosting.depx --key-file "$key"
-          node_modules/.bin/deplo-ext check hosting.depx --public-key signing-key.pem | tee /dev/stderr | grep -q 'signature verified'
+          node_modules/.bin/deplo-ext sign origin.depx --key-file "$key"
+          node_modules/.bin/deplo-ext check origin.depx --public-key signing-key.pem | tee /dev/stderr | grep -q 'signature verified'
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
-          subject-path: hosting.depx
+          subject-path: origin.depx
       # Never --clobber: a Deplo that has this version never downloads it again.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
-          gh release create "$GITHUB_REF_NAME" hosting.depx --verify-tag --generate-notes $pre
+          gh release create "$GITHUB_REF_NAME" origin.depx --verify-tag --generate-notes $pre

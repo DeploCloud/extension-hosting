@@ -48,7 +48,7 @@ export async function authenticate({ headers, ip }: WebhookRequest): Promise<{
       refused: refuse(
         "invalid_key",
         "billing",
-        "This key is not valid. Create one in Hosting > Integrations.",
+        "This key is not valid. Create one in Origin > Integrations.",
       ).error,
     };
 
@@ -79,7 +79,7 @@ export async function authenticate({ headers, ip }: WebhookRequest): Promise<{
       refused: refuse(
         "ip_not_allowed",
         "provider",
-        `This key does not accept requests from ${ip || "an unknown address"}. Add the address in Hosting > Integrations.`,
+        `This key does not accept requests from ${ip || "an unknown address"}. Add the address in Origin > Integrations.`,
       ).error,
     };
   if (within) return { integration, refused: null };
