@@ -62,7 +62,7 @@ interface Fresh {
 const WHMCS = {
   name: "WHMCS",
   folder: "modules/servers/deplo",
-  module: "Deplo Origin",
+  module: "Origin",
   menu: "System Settings > Servers",
   field: "Deplo product",
 };
