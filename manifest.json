@@ -3,7 +3,7 @@
   "slug": "origin",
   "name": "Origin",
   "description": "Sells ready Apps and resource packages to your customers, driven by your billing system.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": {
     "name": "DeploCloud",
     "url": "https://deplo.build"

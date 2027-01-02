@@ -23,6 +23,7 @@ import {
   when,
   wizard,
 } from "../shared/kit";
+import { MODULE_FOLDER, moduleOf, siteOfModule } from "../shared/url";
 import type {
   BillingRequestRow,
   IntegrationRow,
@@ -61,24 +62,20 @@ interface Fresh {
 // The names WHMCS and our module show on their own pages: the same in every language.
 const WHMCS = {
   name: "WHMCS",
-  folder: "modules/servers/deplo",
+  folder: MODULE_FOLDER,
   module: "Origin",
   menu: "System Settings > Servers",
   field: "Deplo product",
 };
-const MODULE = `/${WHMCS.folder}/callback.php`;
 
 /** The address for notices: of WHMCS staff only know where they open it. */
 export function callbackOf(type: Kind, typed: string): string {
   const text = typed.trim();
   if (type !== "whmcs" || !text) return text;
-  const site = /^[a-z]+:\/\//i.test(text) ? text : `https://${text}`;
-  return site.endsWith(MODULE) ? site : site.replace(/\/+$/, "") + MODULE;
+  return moduleOf(/^[a-z]+:\/\//i.test(text) ? text : `https://${text}`);
 }
 export const siteOf = (type: Kind, callback: string | null) =>
-  type === "whmcs" && callback?.endsWith(MODULE)
-    ? callback.slice(0, -MODULE.length)
-    : (callback ?? "");
+  type === "whmcs" ? siteOfModule(callback ?? "") : (callback ?? "");
 
 type StepName = "type" | "address" | "module" | "values" | "try";
 const stepsOf = (type: Kind): StepName[] =>

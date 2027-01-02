@@ -13,3 +13,20 @@ export function isLink(text: string): boolean {
   // A host that ends in a number is read as an address.
   return !/(^|\.)(\d+|0x[0-9a-f]*)$/i.test(host) || V4.test(host);
 }
+
+/** The folder of the module in WHMCS. */
+export const MODULE_FOLDER = "modules/servers/origin";
+const ANSWERS_AT = `/${MODULE_FOLDER}/callback.php`;
+// Up to 0.3.0 the folder was `deplo`, and integrations saved then still say so.
+const MODULE = /\/modules\/servers\/(origin|deplo)\/callback\.php$/;
+
+/** The address of WHMCS, from the one its module answers at. */
+export const siteOfModule = (callback: string) => callback.replace(MODULE, "");
+
+/** The address its module answers at, from the one of WHMCS. */
+export const moduleOf = (site: string) =>
+  siteOfModule(site).replace(/\/+$/, "") + ANSWERS_AT;
+
+/** A saved address, with the folder the module has now. */
+export const moduleNow = (callback: string) =>
+  callback.replace(MODULE, ANSWERS_AT);

@@ -6,7 +6,7 @@ import { openapi, schemas } from "./contract";
 import { ROOT } from "./host";
 
 // The module lives in its own repo, cloned beside this one; its copy is one JSON file.
-const THEIRS = join(ROOT, "../deplo-whmcs/tests/contract.json");
+const THEIRS = join(ROOT, "../origin-WHMCS/tests/contract.json");
 
 /** Without the words for people, and with every `$ref` written as one file has it. */
 const rules = (contract: object, refs: [from: string, to: string]) =>
@@ -21,7 +21,7 @@ const rules = (contract: object, refs: [from: string, to: string]) =>
 
 test(
   "the WHMCS module is tested against the contract our answers follow",
-  { skip: !existsSync(THEIRS) && "deplo-whmcs is not beside this checkout" },
+  { skip: !existsSync(THEIRS) && "origin-WHMCS is not beside this checkout" },
   () => {
     const inOne = "#/components/schemas/";
     const ours = rules(openapi, ["schemas.yaml#/", inOne]);

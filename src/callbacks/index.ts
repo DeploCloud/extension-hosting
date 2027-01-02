@@ -220,7 +220,7 @@ export async function testCallback(
       : /^\d+$/.test(why)
         ? `The billing answered ${why}${said && `: "${said}"`}.`
         : why === "not_the_module"
-          ? "WHMCS answered with one of its pages, not with the Deplo module. It may be in maintenance, or the address may be wrong."
+          ? "WHMCS answered with one of its pages, not with the Origin module. It may be in maintenance, or the address may be wrong."
           : "The billing could not be reached. Check its address and its certificate.",
   );
 }

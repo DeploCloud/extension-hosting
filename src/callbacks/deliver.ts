@@ -1,5 +1,6 @@
 import { attempt } from "../shared/host";
 import type { IntegrationRow } from "../shared/types";
+import { moduleNow } from "../shared/url";
 import { signature } from "./sign";
 
 export interface Delivery {
@@ -18,7 +19,7 @@ export async function deliver(
   timeoutMs?: number,
 ): Promise<Delivery> {
   const r = await attempt("net.fetch", {
-    url: callback_url!,
+    url: type === "whmcs" ? moduleNow(callback_url!) : callback_url!,
     method: "POST",
     headers: {
       "content-type": "application/json",

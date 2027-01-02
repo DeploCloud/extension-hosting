@@ -19,7 +19,7 @@ import { type OriginHost, originHost } from "./host";
 import { openPage } from "./page";
 import panel from "../panel.json" with { type: "json" };
 
-const WHMCS = "https://billing.example.com/modules/servers/deplo/callback.php";
+const WHMCS = "https://billing.example.com/modules/servers/origin/callback.php";
 const form = (change: Partial<SaveIntegration> = {}): SaveIntegration => ({
   name: "Main billing",
   type: "whmcs",
@@ -499,7 +499,7 @@ test("one that is off takes a new address without coming back on", async () => {
   const { id } = await value(save(host));
   await value(act(host, "disable", id));
   const off = await row(host, id);
-  const moved = "https://new.example.com/modules/servers/deplo/callback.php";
+  const moved = "https://new.example.com/modules/servers/origin/callback.php";
   await value(save(host, { id, callbackUrl: moved, allowPrivate: true }));
   const now = await row(host, id);
   assert.equal(now.callback_url, moved);
@@ -661,12 +661,12 @@ test("the page makes the address of the module out of the one of WHMCS", () => {
     assert.equal(callbackOf("whmcs", typed), WHMCS, typed);
   assert.equal(
     callbackOf("whmcs", "https://example.com/whmcs"),
-    "https://example.com/whmcs/modules/servers/deplo/callback.php",
+    "https://example.com/whmcs/modules/servers/origin/callback.php",
   );
   assert.equal(callbackOf("whmcs", " "), "");
   assert.equal(
     callbackOf("whmcs", "http://a.example"),
-    "http://a.example/modules/servers/deplo/callback.php",
+    "http://a.example/modules/servers/origin/callback.php",
   );
   assert.equal(
     callbackOf("custom", "https://a.example/x"),
@@ -675,6 +675,9 @@ test("the page makes the address of the module out of the one of WHMCS", () => {
   assert.equal(siteOf("whmcs", WHMCS), "https://billing.example.com");
   assert.equal(siteOf("custom", WHMCS), WHMCS);
   assert.equal(siteOf("whmcs", null), "");
+  const before = WHMCS.replace("/origin/", "/deplo/");
+  assert.equal(siteOf("whmcs", before), "https://billing.example.com");
+  assert.equal(callbackOf("whmcs", before), WHMCS);
 });
 
 test("the log of requests is of one integration, newest first, 50 a page", async () => {

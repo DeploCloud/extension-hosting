@@ -41,7 +41,7 @@ const anIntegration = (
   allowed_ips_json: "[]",
   per_minute: 120,
   callback_url:
-    "https://billing.example.com/modules/servers/deplo/callback.php",
+    "https://billing.example.com/modules/servers/origin/callback.php",
   activation_by: "deplo",
   window_start: new Date(START).toISOString(),
   window_count: 0,
@@ -167,6 +167,26 @@ test("the signature is the one openapi.yaml describes, checked with node:crypto"
   assert.deepEqual(problems("ServiceReadyEvent", event), []);
   assert.equal(event.service.product.name, name);
   assert.equal(event.activation_url, LINK);
+});
+
+test("an integration saved before the module was called origin reaches it", async () => {
+  const at = async (type: IntegrationRow["type"]) => {
+    const { host, sent } = await world([
+      anIntegration({
+        type,
+        callback_url: "https://a.example/modules/servers/deplo/callback.php",
+      }),
+    ]);
+    await queue(host);
+    await run(host);
+    return sent.map((s) => s.url);
+  };
+  assert.deepEqual(await at("whmcs"), [
+    "https://a.example/modules/servers/origin/callback.php",
+  ]);
+  assert.deepEqual(await at("custom"), [
+    "https://a.example/modules/servers/deplo/callback.php",
+  ]);
 });
 
 test("a delivered callback is not sent again, and its link is gone", async () => {
