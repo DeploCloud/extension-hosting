@@ -162,6 +162,28 @@ test("the reason of a failure is told once, and in detail only when it is vague"
   assert.match(await open("svc_2"), /The App did not start in time/);
 });
 
+test("the details of a failure use the instance's own name", async (t) => {
+  const host = hosting();
+  await seed(host, {
+    services: [
+      {
+        state: "failed",
+        error_code: "unavailable",
+        error_message: "Deplo did not answer. Look at it in Deplo.",
+        error_owner: "provider",
+      },
+    ],
+  });
+  const page = await openPage(t, host, "services", {
+    query: { service: "svc_1" },
+    brand: "Acme $& Cloud",
+  });
+  assert.match(
+    page.text(),
+    /Details: Acme \$& Cloud did not answer\. Look at it in Acme \$& Cloud\./,
+  );
+});
+
 test("only who may accept a server sees the button, and it is not red", async (t) => {
   const host = hosting();
   host.deplo.servers[0].sharedUserIds = true;

@@ -198,10 +198,12 @@ export async function openPage(
   {
     query = {},
     lang = "en",
+    brand = "Deplo",
     who,
   }: {
     query?: Record<string, string>;
     lang?: string;
+    brand?: string;
     who?: { permissions?: string[] };
   } = {},
 ) {
@@ -254,7 +256,7 @@ export async function openPage(
   const went: string[] = [];
   const ui = {
     lang,
-    brand: { name: "Deplo" },
+    brand: { name: brand },
     query,
     t: (key: string, vars: Record<string, string | number> = {}) =>
       (messages[key] ?? key).replace(/\{(\w+)\}/g, (all, name) =>

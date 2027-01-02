@@ -276,7 +276,13 @@ export function standing(ctx: Ctx, s: ServiceShown): HTMLElement | null {
           h(
             "p",
             { className: "muted" },
-            t("ui.services.failed.detail", { text: s.error_message }),
+            t("ui.services.failed.detail", {
+              // The engine's words are the billing's too, where the product is Deplo.
+              text: s.error_message.replace(
+                /\bDeplo\b/g,
+                () => ctx.ui.brand.name,
+              ),
+            }),
           ),
       ),
       "bad",
